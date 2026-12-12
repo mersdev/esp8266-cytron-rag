@@ -50,7 +50,6 @@ jobs:
           node --check frontend/assets/app.js
           npm run stage
           npx --no-install wrangler deploy -c backend/wrangler.jsonc --dry-run --outdir .build/agent-worker
-          npx --no-install wrangler deploy -c worker/wrangler.jsonc --dry-run --outdir .build/worker
       - name: Verify that the packaged index opens on Linux
         run: |
           python -m backend.evaluation --keyword-only --ragas || test "$?" -eq 1

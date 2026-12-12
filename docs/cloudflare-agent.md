@@ -1,6 +1,6 @@
 # Two-board staging Worker
 
-The existing Render application and Python index remain the production baseline. The staging Worker has a separate name and storage. It serves the same frontend. Board selection appears only when the staging configuration advertises both boards.
+The Python index remains available for local comparison. The staging Worker has a separate name and storage. It serves the same frontend. Board selection appears only when the staging configuration advertises both boards.
 
 ```mermaid
 flowchart LR
@@ -54,16 +54,10 @@ With the original .build/live.sqlite and matching 60-row .build/q.npy query snap
 
 ## Staging deployment
 
-Use a Cloudflare account with existing access to D1, R2, Vectorize, Workers, Durable Objects and Workflows. The committed D1 ID is a placeholder. Create the isolated resources named in backend/wrangler.jsonc and replace that ID in a local staging config. Vectorize requires 1,536 dimensions with cosine distance. Keep the same configuration path for each command below. Do not change billing or production routes.
+Use a Cloudflare account with existing access to D1, R2, Vectorize, Workers, Durable Objects and Workflows. The staging resources must match the names in backend/wrangler.jsonc. Create cytron-search-staging in D1, cytron-documents-staging in R2 and cytron-search-staging in Vectorize with 1,536 dimensions and cosine distance. Leave the committed D1 placeholder unchanged. The deployment script supplies the actual ID in a temporary config.
 
-```sh
-npx wrangler d1 migrations apply DB --remote -c backend/wrangler.jsonc
-sh scripts/stage-r2.sh --remote
-npx wrangler deploy -c backend/wrangler.jsonc
-for key in OPENROUTER_API_KEY QUOTA_SECRET TURNSTILE_SECRET TURNSTILE_SITE_KEY; do
-  npx wrangler secret put "$key" -c backend/wrangler.jsonc
-done
-npx wrangler workflows trigger cytron-ingest-staging -c backend/wrangler.jsonc
-```
+Configure the GitHub staging environment with variables CLOUDFLARE_ACCOUNT_ID, D1_DATABASE_ID and TURNSTILE_SITE_KEY and secrets CLOUDFLARE_API_TOKEN, TURNSTILE_SECRET, QUOTA_SECRET and OPENROUTER_API_KEY. Manually run **Deploy Cloudflare staging** on main. Alternatively, after preparing the corpus locally, put these settings in the ignored .env and run `node --env-file=.env scripts/deploy.mjs`.
 
-Use a Turnstile site configured for the staging hostname and a random quota secret. Wait for the workflow and vector writes to complete. Verify the board selector, source previews, quota enforcement and remote retrieval before considering any cutover. The local report alone cannot authorize retirement of Render.
+The script checks the local benchmark report and monthly budget before uploading. It applies D1 migrations, stages R2, deploys the Worker with its secrets and starts the ingestion workflow. A successful deployment command only confirms that ingestion started.
+
+Use a Turnstile site configured for the staging hostname and a random quota secret. Wait for the workflow and vector writes to complete. Verify the board selector, source previews, quota enforcement and remote retrieval before considering any cutover. The local report covers SQLite and exact cosine search. Test the deployed bindings separately.

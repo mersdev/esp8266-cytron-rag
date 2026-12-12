@@ -11,4 +11,4 @@ node_modules/
 frontend/data/
 frontend/assets/pdfjs/
 frontend/evaluation.json
-worker/release.json
+backend/.dev.vars

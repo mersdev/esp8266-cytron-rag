@@ -254,7 +254,7 @@ $("chat-form").addEventListener("submit", async event => {
   try {
     status.textContent = "Verifying your session…";
     const token = await visitorToken();
-    status.textContent = "Connecting to the knowledge service. A cold start can take up to a minute…";
+    status.textContent = "Searching the selected board’s sources…";
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },

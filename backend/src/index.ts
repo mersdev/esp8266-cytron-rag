@@ -2,12 +2,12 @@ import report from "../../agent/eval/reports/live.json";
 import { Hono } from "hono";
 import { getAgentByName } from "agents";
 import { CytronAgent } from "../../agent/src/cytron-agent.ts";
-import { boards, type Env, type Board } from "../../agent/src/config.ts";
-import { readChat, reserve, verify } from "./middleware/visitor.js";
+import { boards, type Env } from "../../agent/src/config.ts";
+import { chatRoute } from "./routes/chat.ts";
 import { library } from "./routes/library.ts";
 export { CytronAgent };
 export { Ingestion } from "./workflows/ingestion.ts";
-type Bindings = Env & {
+export type Bindings = Env & {
   CYTRON: DurableObjectNamespace<CytronAgent>;
   ASSETS: Fetcher;
   TURNSTILE_SITE_KEY: string;
@@ -43,32 +43,10 @@ app.get("/data/*", async (c) => {
       })
     : c.notFound();
 });
-app.post("/api/chat", async (c) => {
-  const env = c.env,
-    url = new URL(c.req.url),
-    ip = c.req.header("CF-Connecting-IP");
-  if (c.req.header("origin") !== url.origin)
-    return c.json({ detail: "Invalid origin" }, 403);
-  const input = await readChat(c.req.raw);
-  if (input.response) return input.response;
-  const board = input.board ?? "maker-esp32";
-  if (typeof board !== "string" || !Object.hasOwn(boards, board))
-    return c.json({ detail: "Unknown board" }, 400);
-  if (!env.TURNSTILE_SECRET || !env.QUOTA_SECRET || !ip)
-    return c.json({ detail: "Verification unavailable" }, 503);
-  if (!(await verify(input.token, ip, env, url.hostname)))
-    return c.json({ detail: "Verification failed" }, 403);
-  if (!(await reserve(env, ip)))
-    return c.json({ detail: "Daily quota reached" }, 429);
-  const agent = await getAgentByName(env.CYTRON, "cytron");
-  const events = await agent.ask(board as Board, input.question, input.history);
-  return new Response(events, {
-    headers: {
-      "Content-Type": "application/x-ndjson",
-      "Cache-Control": "no-store",
-    },
-  });
-});
+app.post(
+  "/api/chat",
+  chatRoute((env) => getAgentByName(env.CYTRON, "cytron")),
+);
 app.onError((_, c) =>
   c.json({ detail: "Service temporarily unavailable" }, 503),
 );

@@ -1,221 +1,52 @@
-name: Build and release knowledge base
+name: Deploy Cloudflare staging
 
 on:
-  workflow_run:
-    workflows: [Offline checks]
-    types: [completed]
-    branches: [main]
   workflow_dispatch:
-    inputs:
-      mode:
-        description: Evaluate, publish a qualified private image, or release it to both services
-        type: choice
-        required: true
-        default: evaluate
-        options: [evaluate, publish, release]
 
 permissions:
   contents: read
 
 concurrency:
-  group: cytron-release
+  group: cytron-staging
   cancel-in-progress: false
 
 jobs:
-  manual-checks:
-    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/main'
+  checks:
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/ci.yml
 
-  evaluate:
-    needs: manual-checks
-    if: >-
-      always() && github.ref == 'refs/heads/main' &&
-      ((github.event_name == 'workflow_dispatch' && needs.manual-checks.result == 'success') ||
-       (github.event.workflow_run.conclusion == 'success' &&
-        github.event.workflow_run.event == 'push' &&
-        github.event.workflow_run.head_repository.full_name == github.repository &&
-        vars.CYTRON_RELEASE_ENABLED == 'true'))
-    runs-on: ubuntu-latest
-    timeout-minutes: 65
-    outputs:
-      commit: ${{ steps.commit.outputs.sha }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ github.event.workflow_run.head_sha || github.sha }}
-          persist-credentials: false
-      - id: commit
-        run: git rev-parse HEAD | awk '{print "sha="$0}' >> "$GITHUB_OUTPUT"
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.14'
-          cache: pip
-      - name: Install dependencies
-        run: |
-          sudo apt-get update -qq
-          sudo apt-get install -y tesseract-ocr
-          pip install -r requirements-build.txt -r requirements-eval.txt
-      - name: Restore the private build cache
-        id: cache
-        uses: actions/cache/restore@v4
-        with:
-          path: .build/cache
-          key: cytron-index-${{ runner.os }}-${{ hashFiles('data/**', 'backend/indexing/ingestion.py', 'backend/provider.py', 'requirements.txt') }}
-          restore-keys: cytron-index-${{ runner.os }}-
-      - name: Build with the capped OpenRouter key
-        env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OMP_THREAD_LIMIT: '1'
-        run: |
-          python -m backend.provider
-          python -m backend.build
-      - name: Save the incremental build cache
-        if: steps.cache.outputs.cache-hit != 'true'
-        uses: actions/cache/save@v4
-        with:
-          path: .build/cache
-          key: ${{ steps.cache.outputs.cache-primary-key }}
-      - name: Evaluate and enforce quality gates
-        env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          GITHUB_SHA: ${{ steps.commit.outputs.sha }}
-        run: python -m backend.evaluation --ragas
-      - name: Upload evaluation results
-        if: ${{ always() }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: evaluation
-          path: .build/evaluation.json
-          include-hidden-files: true
-          retention-days: 30
-      - name: Upload the qualified index
-        if: ${{ success() && inputs.mode != 'evaluate' }}
-        uses: actions/upload-artifact@v4
-        with:
-          name: index
-          path: .build/index.sqlite
-          include-hidden-files: true
-          retention-days: 30
-
-  publish:
-    needs: evaluate
-    if: inputs.mode != 'evaluate'
-    runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      packages: write
-    outputs:
-      image: ${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          ref: ${{ needs.evaluate.outputs.commit }}
-          persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: evaluation
-          path: .build
-      - uses: actions/download-artifact@v4
-        with:
-          name: index
-          path: .build
-      - id: image
-        run: echo "name=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
-      - uses: docker/login-action@v3
-        with:
-          registry: ghcr.io
-          username: ${{ github.actor }}
-          password: ${{ secrets.GITHUB_TOKEN }}
-      - name: Build and publish the verified backend index
-        id: build
-        uses: docker/build-push-action@v6
-        with:
-          context: .
-          file: backend/Dockerfile
-          push: true
-          tags: ${{ steps.image.outputs.name }}:${{ needs.evaluate.outputs.commit }}
-          build-args: DEPLOYMENT_COMMIT=${{ needs.evaluate.outputs.commit }}
-          labels: org.opencontainers.image.source=https://github.com/${{ github.repository }}
-      - name: Record the immutable release image
-        env:
-          IMAGE: ${{ steps.image.outputs.name }}@${{ steps.build.outputs.digest }}
-        run: |
-          printf '%s\n' "$IMAGE" > .build/image.txt
-          printf 'Backend image `%s`\n' "$IMAGE" >> "$GITHUB_STEP_SUMMARY"
-      - uses: actions/upload-artifact@v4
-        with:
-          name: backend-image
-          path: .build/image.txt
-          include-hidden-files: true
-          retention-days: 90
-
   deploy:
-    needs: [evaluate, publish]
-    if: inputs.mode != 'publish'
+    needs: checks
     runs-on: ubuntu-latest
-    timeout-minutes: 25
+    environment: staging
     steps:
       - uses: actions/checkout@v6
         with:
-          ref: ${{ needs.evaluate.outputs.commit }}
           persist-credentials: false
-      - uses: actions/download-artifact@v4
-        with:
-          name: evaluation
-          path: .build
       - uses: actions/setup-node@v6
         with:
           node-version: '24'
           cache: npm
-      - name: Stage public assets and configure the gateway
-        env:
-          BACKEND_URL: ${{ vars.RENDER_URL }}
-          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
-          PUBLIC_URL: ${{ vars.CYTRON_PUBLIC_URL }}
-          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
-          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
-          GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
-          QUOTA_SECRET: ${{ secrets.QUOTA_SECRET }}
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: pip
+      - name: Prepare the source corpus
         run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y tesseract-ocr
+          pip install -r requirements-build.txt
           npm ci
           npm run stage
-          node scripts/gateway-config.mjs
-      - name: Deploy and verify Render
+          python -m backend.build --extract-only
+          python scripts/corpus.py .build/index.sqlite
+      - name: Deploy Worker and start ingestion
         env:
-          RENDER_URL: ${{ vars.RENDER_URL }}
-          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
-          GATEWAY_SECRET: ${{ secrets.GATEWAY_SECRET }}
-          IMAGE: ${{ needs.publish.outputs.image }}
-        run: python3 scripts/release.py render
-      - name: Apply the D1 quota migration
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: '4.173.1'
-          command: d1 migrations apply DB --remote --config worker/release.json
-      - name: Deploy the Worker
-        id: worker
-        uses: cloudflare/wrangler-action@v4
-        with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
-          wranglerVersion: '4.173.1'
-          command: deploy --config worker/release.json --secrets-file .build/worker-secrets.json
-      - name: Smoke-test the public deployment
-        env:
-          PUBLIC_URL: ${{ vars.CYTRON_PUBLIC_URL }}
-        run: python3 scripts/release.py smoke
-      - name: Record the successful release
-        env:
-          IMAGE: ${{ needs.publish.outputs.image }}
-          WORKER_OUTPUT: ${{ steps.worker.outputs.command-output }}
-        run: |
-          printf '%s\n' "$IMAGE" > .build/release.txt
-          printf '%s\n' "$WORKER_OUTPUT" | grep -i 'Version ID' >> .build/release.txt || true
-      - uses: actions/upload-artifact@v4
-        with:
-          name: successful-release
-          path: .build/release.txt
-          include-hidden-files: true
-          retention-days: 90
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+          D1_DATABASE_ID: ${{ vars.D1_DATABASE_ID }}
+          TURNSTILE_SITE_KEY: ${{ vars.TURNSTILE_SITE_KEY }}
+          TURNSTILE_SECRET: ${{ secrets.TURNSTILE_SECRET }}
+          QUOTA_SECRET: ${{ secrets.QUOTA_SECRET }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: node scripts/deploy.mjs

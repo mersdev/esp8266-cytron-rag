@@ -1,0 +1,7 @@
+*
+!backend/
+!backend/**/*.py
+!requirements.txt
+!.build/
+!.build/index.sqlite
+!.build/evaluation.json

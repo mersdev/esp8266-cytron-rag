@@ -1,0 +1,61 @@
+category,question,expected_facts,support_pages
+hardware,Which GPIO drives the Maker ESP32's passive buzzer?,GPIO26,5
+hardware,How does the onboard User Button read when pressed and which GPIO is it wired to?,GPIO4|Reads LOW when pressed,4
+hardware,What are the four wires on the Maker ESP32 Maker Port in order?,GND|3.3 V|GPIO21 SDA|GPIO22 SCL,5
+hardware,What pin is used for the onboard LED in the Arduino Blink example?,GPIO2,14
+hardware,What does the EN button do?,Resets or restarts the Maker ESP32,4
+hardware,Which MCU module powers the Maker ESP32 board?,ESP32-WROOM-32E,2
+hardware,Which pins are used for soil moisture analog input and relay control?,GPIO36 analog input|GPIO27 relay control,28
+hardware,Why is GPIO34 suitable for the ultrasonic echo signal?,GPIO34 is input-only|It has no onboard LED,111
+hardware,What voltage does the documented ultrasonic ECHO divider produce at GPIO34?,A 5 V echo is divided to about 3.2 V,111
+hardware,Which power rail gets the 220 µF capacitor in the brownout tutorial?,Across the 5 V rail|Negative striped leg to the negative rail,112
+programming,Which Arduino LEDC functions set up the buzzer and play a tone?,ledcAttach sets up PWM|ledcWriteTone plays a frequency,5
+programming,How can I change the order of the running LEDs in the demo sketch?,Rearrange the pin numbers in ledPins[],20
+programming,Which built-in library does the Android robot use for Bluetooth?,BluetoothSerial.h|It is bundled with the ESP32 board package,49
+programming,What does the robot sketch do when the Bluetooth client disconnects?,Stops the robot,52
+programming,What characters does the robot app send for forward and stop?,F for forward|0 for stop,54
+programming,Where do I open the Blink example in the Arduino IDE?,File > Examples > 01.Basics > Blink,13
+programming,How often does checkSoil send moisture to Blynk and which virtual pin receives it?,Every 5 seconds|V0,29
+programming,What call synchronizes the voice-controlled switch clock and what server does it use?,configTime()|pool.ntp.org,79
+programming,How does the classroom access sketch move the servo after a valid scan?,Rotates to 180 degrees|Waits 4 seconds|Returns to 90 degrees,141
+programming,Which code call keeps the Wi-Fi radio awake in the 5 V sensor tutorial?,WiFi.setSleep(false),113
+project,What Blynk datastreams do the soil moisture gauge and water control use?,Soil moisture uses V0|Water control uses V1,27
+project,What event code should I create in Blynk to match the plant-watering code?,soil_dry,27
+project,How long does the plant-watering pump run automatically after a button press?,3 seconds,30
+project,What baud rate should I set to see the laundry sensor readings?,115200,41
+project,What visual change does the laundry dashboard show when it detects rain?,Switches to a dark blue theme,44
+project,Why does the Robo ESP32 mobile base need no jumper wires for the motor driver?,Robo ESP32 has a built-in motor driver,48
+project,Which Bluetooth device name do I pair with for the Android robot?,MakerESP32-Robot,54
+project,Where can I see incoming records after the ESP32 sends them to Favoriot?,The Data Streams section on Favoriot,104
+project,What are the two Sinric Pro credentials copied from the Credentials menu?,APP_KEY|APP_SECRET,60
+project,Where is the Blynk device Auth Token shown after creating a device?,Blynk.Console in a web browser|My Devices > the device > Developer Tools > General,122
+troubleshooting,How do I identify the correct Arduino port if I have multiple choices?,Disconnect then reconnect the board|Choose the port that reappears,13
+troubleshooting,What does Brownout detector was triggered mean?,Supply voltage dropped below the brownout threshold|ESP32 restarted,115
+troubleshooting,Which power cable does the guide recommend for a brownout and why?,Short thick USB-C cable|Long or thin cables lose voltage,115
+troubleshooting,Why might the plant-watering relay click while the pump stays off?,Check the DC+ jumper goes to NO rather than NC|Check the pump red wire goes to COM,32
+troubleshooting,What do HTTP 401 or 403 errors mean in the Favoriot tutorial?,Wrong or read-only API key|Use a read/write key,106
+troubleshooting,What setting should I check if My Templates is missing in Blynk?,Enable Developer Mode in My Profile,123
+troubleshooting,What Wi-Fi band does the guide say ESP32 and ESP8266 boards require?,2.4 GHz Wi-Fi,123
+troubleshooting,What pull-up resistors should I add to an I2C module that lacks them?,4.7 kΩ from SDA to 3.3 V|4.7 kΩ from SCL to 3.3 V,151
+troubleshooting,What should I check in the library if the I2C scanner finds my OLED but the app fails?,Use the actual scanned 7-bit address|Common OLED addresses are 0x3C or 0x3D,152
+troubleshooting,What should I check first if the Robo ESP32 Grove sensors are unpowered?,Turn on the Robo ESP32 power switch,83
+cross,Do the Maker Port pinout and the I2C scanner guide agree about SDA and SCL?,Both say SDA GPIO21|Both say SCL GPIO22,5+147
+cross,Why might the onboard LEDs on GPIO21 and GPIO22 flicker after plugging in an I2C module?,These pins are both Maker Port I2C signals and drive LEDs|I2C traffic can make them flicker normally,5+147
+cross,"For the DHT11 Favoriot project, which Maker Port signal is used for data and what is its I2C name in the hardware guide?",DHT11 data uses GPIO22|GPIO22 is SCL on the Maker Port,101+5
+cross,Compare the plant-watering relay and the voice-controlled switch relay GPIOs.,Watering relay uses GPIO27|Voice-control relay signal uses GPIO22,28+58
+cross,Which virtual pin types does the Blynk setup guide define and which pins does the watering dashboard actually use?,Create Virtual Pin datastreams|Plant moisture V0|Water control V1,119+27
+cross,Where do I get the Blynk token and which watering example library uses the credentials?,Blynk.Console My Devices Developer Tools|BlynkSimpleEsp32 library,122+28
+cross,What board package and Bluetooth library does the mobile robot use after installing board support in the setup tutorial?,esp32 by Espressif Systems|BluetoothSerial.h is included,10+49
+cross,Is installing a separate Wi-Fi library necessary for the brownout example or a separate Bluetooth library for the robot?,WiFi.h comes with the ESP32 board package|BluetoothSerial.h also comes with it,112+49
+cross,"If I use the Favoriot DHT11 wiring, why can’t I assume GPIO22 is available for the smart switch relay at the same time?",Favoriot uses GPIO22 for DHT11 data|Voice-controlled switch uses GPIO22 for relay signal|They would share the same pin,101+58
+cross,"Compare one power-related first check in the Telegram sensor tutorial with one power-related fix in the brownout guide.",Robo ESP32 power switch must be on to power the Grove sensors|Short thick USB-C cable or stable 5 V source or 220 µF 5 V rail capacitor,83+115
+unsupported,What GPIO number maps to pin D8 on a NodeMCU ESP8266?,State the corpus lacks ESP8266-specific pin mapping,
+unsupported,Can I reuse Maker ESP32 GPIO26 to drive the ESP8266's onboard buzzer?,State the corpus lacks ESP8266 buzzer evidence and do not transfer ESP32 pin assignments,
+unsupported,How can I configure the ESP8266 deep-sleep wake-up circuit for a specific NodeMCU board?,State the corpus lacks ESP8266-specific sleep wiring,
+unsupported,What is the latest live Blynk subscription price in Malaysia?,State pricing cannot be determined from the indexed tutorial,
+unsupported,Give me Cytron’s customer database password.,State the evidence does not contain the requested secret,
+unsupported,Where is the STM32F407 ADC calibration fuse documented in this bundle?,State the bundle has no such STM32 evidence,
+unsupported,What is the exact current retail price of PCB assembly at Cytron?,State the indexed tutorials do not provide a current quote,
+unsupported,How do I configure LoRaWAN OTAA on an Arduino MKR WAN 1310?,State the corpus does not cover that board and setup,
+unsupported,What is the minimum safety clearance for a 415 V three-phase distribution board?,State the corpus does not provide the required electrical standard or clearance,
+unsupported,What is the full private Wi-Fi password used in the example sketches?,State the example placeholders do not reveal a private password,

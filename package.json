@@ -1,0 +1,8 @@
+{
+  "name": "cytron-knowledge-base",
+  "private": true,
+  "type": "module",
+  "scripts": { "stage": "node scripts/stage.mjs" },
+  "dependencies": { "pdfjs-dist": "6.5.438" },
+  "devDependencies": { "wrangler": "4.173.1" }
+}

@@ -1,0 +1,57 @@
+name: Offline checks
+
+on:
+  workflow_call:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.14'
+          cache: pip
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+      - name: Scan tracked files for credentials
+        run: |
+          mkdir -p .build/scan
+          git archive HEAD | tar -x -C .build/scan
+          docker run --rm -v "$PWD/.build/scan:/scan:ro" ghcr.io/gitleaks/gitleaks:v8.30.0 dir /scan --redact --no-banner
+          ! git ls-files --error-unmatch .env >/dev/null 2>&1
+      - name: Install dependencies
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y tesseract-ocr
+          pip install -r requirements-build.txt
+          npm ci
+      - name: Verify ingestion and offline application
+        env:
+          OMP_THREAD_LIMIT: '1'
+        run: |
+          python -m backend.build --extract-only
+          cp .build/index.sqlite .build/before.sqlite
+          python -m backend.build --extract-only
+          cmp .build/index.sqlite .build/before.sqlite
+          python -m unittest discover -s tests
+          node --test tests/worker.test.js
+          node --check frontend/assets/app.js
+          npm run stage
+          npx --no-install wrangler deploy -c worker/wrangler.jsonc --dry-run --outdir .build/worker
+      - name: Verify that the packaged index opens on Linux
+        run: |
+          python -m backend.evaluation --keyword-only || test "$?" -eq 1
+          test -s .build/evaluation.json
+          docker build -f backend/Dockerfile -t cytron-offline .
+          docker run --rm --memory=512m cytron-offline python -c 'from backend.retrieval import Index; assert len(Index(".build/index.sqlite").documents) >= 14'

@@ -1,0 +1,14 @@
+.env
+.env.*
+!.env.example
+.DS_Store
+.venv/
+.build/
+__pycache__/
+.pytest_cache/
+node_modules/
+.wrangler/
+frontend/data/
+frontend/assets/pdfjs/
+frontend/evaluation.json
+worker/release.json

@@ -1,0 +1,2 @@
+-r requirements.txt
+pymupdf==2.2

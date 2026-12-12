@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="description" content="Search Cytron Maker ESP32 tutorials and check the PDF evidence behind each answer.">
+  <title>Cytron Knowledge Base</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/assets/style.css">
+  <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="top-inner">
+      <a class="brand" href="#chat"><span class="brand-mark" aria-hidden="true">C</span>Cytron Knowledge Base</a>
+      <nav aria-label="Main navigation">
+        <a href="#chat">Chat</a><a href="#library">Library</a><a href="#graph">Graph</a><a href="#evaluation">Evaluation</a>
+      </nav>
+    </div>
+  </header>
+  <main>
+    <div class="layout">
+      <div id="views">
+        <section id="chat-view" class="view">
+          <div class="view-heading">
+            <h1>Ask the tutorials</h1>
+            <p>Find answers about Maker ESP32 hardware, code and projects, with citations to the original pages.</p>
+          </div>
+          <div class="panel conversation">
+            <div id="messages" aria-live="polite" aria-relevant="additions">
+              <div id="suggested" class="suggestions">
+                <button type="button">Which GPIO drives the onboard buzzer?</button>
+                <button type="button">How do I find an I2C device address?</button>
+                <button type="button">What causes a brownout reset?</button>
+              </div>
+            </div>
+            <form id="chat-form" class="composer">
+              <label for="question" class="sr-only">Question</label>
+              <div class="compose-row">
+                <textarea id="question" maxlength="2000" placeholder="Ask about a board, component or project…" rows="2" required></textarea>
+                <button id="send" class="primary" type="submit">Send <span aria-hidden="true">↑</span></button>
+              </div>
+              <div id="challenge"></div>
+              <p id="chat-status" class="status" role="status"></p>
+            </form>
+          </div>
+        </section>
+        <section id="library-view" class="view" hidden>
+          <div class="view-heading"><h1>Tutorial library</h1><p>Browse the indexed PDF chapters and their derived wiki entries.</p></div>
+          <label class="search-label" for="library-search">Search the library</label>
+          <input id="library-search" class="search" type="search" placeholder="Component, project or protocol">
+          <p id="library-status" class="status" role="status"></p>
+          <h2>Tutorials</h2><div id="tutorials" class="card-list"></div>
+          <h2>Wiki articles</h2><div id="articles" class="card-list"></div>
+        </section>
+        <section id="graph-view" class="view" hidden>
+          <div class="view-heading"><h1>Knowledge graph</h1><p>Explore how boards, components and protocols appear together in the tutorials.</p></div>
+          <div class="panel graph-panel">
+            <div class="graph-controls">
+              <label>Entity type <select id="entity-type"><option value="">All types</option></select></label>
+              <label>Entity <select id="entity"></select></label>
+            </div>
+            <p id="graph-status" class="status" role="status"></p>
+            <canvas id="network" aria-label="Selected entity and its connected entities"></canvas>
+            <div id="connections"></div>
+          </div>
+        </section>
+        <section id="evaluation-view" class="view" hidden>
+          <div class="view-heading"><h1>Retrieval evaluation</h1><p>Compare search configurations and inspect the latest release checks.</p></div>
+          <p id="eval-status" class="status" role="status"></p>
+          <div id="report"></div>
+        </section>
+      </div>
+      <aside id="source-panel" class="panel source" aria-labelledby="source-heading">
+        <div class="source-head"><div><h2 id="source-heading">Source preview</h2><p id="source-title">Maker ESP32 Bundle</p></div><span id="source-page" class="pill">Page 1 / 153</span></div>
+        <div id="page-window" class="paper">
+          <p id="preview-status" role="status">Loading PDF…</p>
+          <canvas id="preview" aria-label="PDF page preview" hidden></canvas>
+        </div>
+        <div class="page-controls">
+          <button id="previous" type="button" aria-label="Previous PDF page">←</button>
+          <a id="open-pdf" target="_blank" rel="noopener">Open PDF ↗</a>
+          <a id="download-pdf" download>Download</a>
+          <button id="next" type="button" aria-label="Next PDF page">→</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

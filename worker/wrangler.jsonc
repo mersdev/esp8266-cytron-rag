@@ -1,0 +1,16 @@
+{
+  "name": "cytron-knowledge-base",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-11",
+  "assets": {
+    "directory": "../frontend",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "d1_databases": [{
+    "binding": "DB",
+    "database_name": "cytron-quotas",
+    "database_id": "00000000-0000-0000-0000-000000000000"
+  }],
+  "triggers": { "crons": ["20 0 * * *"] }
+}

@@ -31,8 +31,8 @@ async def lifespan(app):
     index = app.state.index
     report = app.state.report
     app.state.mode = (
-        "ontology" if report and index and report["version"] == index.meta["version"]
-        and report["passed"] and report["selected"] == "ontology" else "hybrid"
+        report["selected"] if report and index and report["version"] == index.meta["version"]
+        and report["passed"] and report["selected"] in ("ontology", "reranked") else "hybrid"
     )
     app.state.provider = OpenRouter() if os.getenv("OPENROUTER_API_KEY") else None
     app.state.chat_slots = asyncio.Semaphore(2)

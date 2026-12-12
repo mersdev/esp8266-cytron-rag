@@ -12,7 +12,8 @@ import numpy as np
 
 from backend.provider import EMBEDDING
 
-SCHEMA_VERSION = 2
+EXTRACTION_VERSION = 2
+SCHEMA_VERSION = 4
 START = re.compile(r"^C\s*Y\s*T\s*R\s*O\s*N\s*/\s*(\d\s*\d)$", re.I)
 NOISE = re.compile(r"^(?:Maker ESP32\s*/\s*\d+|Was this helpful\?.*|Original tutorial.*)$", re.I)
 TOKENS = re.compile(r"\w+|[^\w\s]", re.UNICODE)
@@ -24,10 +25,10 @@ CREATE TABLE pages (document INTEGER, number INTEGER, links TEXT, headings TEXT,
                     status TEXT, flags TEXT, PRIMARY KEY(document, number));
 CREATE TABLE chunks (id INTEGER PRIMARY KEY, document INTEGER, page INTEGER,
                      text TEXT, vector BLOB);
-CREATE VIRTUAL TABLE search USING fts5(title, text, tokenize='unicode61 remove_diacritics 2');
+CREATE VIRTUAL TABLE search USING fts5(title, text, tokenize='porter unicode61 remove_diacritics 2');
 CREATE TABLE entities (id TEXT PRIMARY KEY, type TEXT, label TEXT);
 CREATE TABLE mentions (entity TEXT, chunk INTEGER, excerpt TEXT, PRIMARY KEY(entity,chunk));
-CREATE TABLE relationships (source TEXT, target TEXT, relation TEXT, chunk INTEGER,
+CREATE TABLE relationships (source TEXT, target TEXT, relation TEXT, chunk INTEGER, quote TEXT NOT NULL,
                             PRIMARY KEY(source,target,relation,chunk));
 """
 
@@ -50,7 +51,7 @@ def extract(pdf, root, cache):
     import pymupdf
 
     sha = digest(pdf.read_bytes())
-    cached = cache / f"extract-{SCHEMA_VERSION}-{sha}.json"
+    cached = cache / f"extract-{EXTRACTION_VERSION}-{sha}.json"
     if cached.exists():
         bundle = json.loads(cached.read_text())
         bundle["pdf"] = pdf.relative_to(root).as_posix()

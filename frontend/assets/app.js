@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const views = new Set(["chat", "library", "graph", "evaluation"]);
 const labels = {
-  keyword: "Keyword", vector: "Vector", hybrid: "Hybrid", ontology: "Hybrid + ontology",
+  keyword: "Keyword", vector: "Vector", hybrid: "Hybrid", ontology: "Hybrid + ontology", reranked: "Hybrid + reranking",
   recall_at_5: "Recall@5", mrr: "Mean reciprocal rank", citation_validity: "Citation validity",
   evidence_supported: "Evidence-supported answers", correctness: "Answer correctness",
   refusal_accuracy: "Unsupported-question refusal",
@@ -439,7 +439,7 @@ function drawGraph() {
     ...links.map(link => {
       const details = make("details", null, "connection");
       details.append(make("summary", link.node.label + " · " + link.relation), button("Select entity", () => selectNode(link.node.id)),
-        ...link.sources.map(sourceButton));
+        ...link.sources.flatMap(source => [make("blockquote", source.quote), sourceButton(source)]));
       return details;
     }));
 }
@@ -473,6 +473,7 @@ async function loadEvaluation() {
     const data = await get("/api/evaluation");
     const retrieval = Object.entries(data.retrieval).map(([mode, scores]) => [
       labels[mode], percent(scores.recall_at_5), scores.mrr?.toFixed(3) ?? "—",
+      percent(scores.context_recall_at_5), percent(scores.context_precision_at_5),
     ]);
     const gates = Object.entries(data.gates).map(([key, gate]) => [
       labels[key], percent(gate.actual), percent(gate.target), gate.passed ? "Pass" : "Blocked",
@@ -492,8 +493,8 @@ async function loadEvaluation() {
     const usage = data.usage;
     const latency = data.latency_ms;
     $("report").replaceChildren(
-      panel("Release gates", table(["Measure", "Result", "Target", "Status"], gates)),
-      panel("Retrieval metrics", table(["Configuration", "Recall@5", "MRR"], retrieval)),
+      panel(data.method === "live diagnostic" ? "Reranked diagnostic · baseline answers pending" : "Release gates", table(["Measure", "Result", "Target", "Status"], gates)),
+      panel("Retrieval metrics", table(["Configuration", "Recall@5", "MRR", "RAGAS recall@5", "RAGAS precision@5"], retrieval)),
       panel("Model-judged answers", judge.length ?
         table(["Configuration", "Correctness", "Evidence support", "Refusals"], judge) :
         make("p", "Model judging has not run.", "status")),

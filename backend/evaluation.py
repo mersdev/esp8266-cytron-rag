@@ -12,6 +12,7 @@ from statistics import mean, quantiles
 from backend.agents import answer, run_workflow
 from backend.provider import GENERATION, OpenRouter
 from backend.retrieval import Index, query_embedding
+from backend.reranking import rerank
 
 MODES = ("keyword", "vector", "hybrid", "ontology")
 TARGETS = {
@@ -57,7 +58,12 @@ def averages(rows, fields):
     return {key: mean(values) if (values := [row[key] for row in rows if key in row]) else None for key in fields}
 
 
-async def evaluate(index, provider, entries):
+async def evaluate(index, provider, entries, *, ragas=False):
+    challenger = "reranked" if ragas else "ontology"
+    fields = ("recall_at_5", "mrr")
+    if ragas:
+        from backend.ragas_metrics import score_pages
+        fields += ("context_recall_at_5", "context_precision_at_5")
     cases = []
     usage = Counter()
     timings = []
@@ -82,9 +88,17 @@ async def evaluate(index, provider, entries):
         modes = MODES if provider else ("keyword",)
         hits = {mode: index.rank(question, vector, mode) for mode in modes}
         retrieval = {mode: score_retrieval(entry, ranking) for mode, ranking in hits.items()}
+        if ragas:
+            if provider:
+                hits[challenger], usage_data = await rerank(provider, question, index.candidates(question, vector))
+                log_usage(usage_data)
+                modes = (*modes, challenger)
+                retrieval[challenger] = score_retrieval(entry, hits[challenger])
+            for mode in modes:
+                retrieval[mode].update(await score_pages(entry, hits[mode]))
         scores = {}
         if provider:
-            for mode in ("hybrid", "ontology"):
+            for mode in ("hybrid", challenger):
                 started = time.perf_counter()
                 run = await answer(index, provider, question, mode=mode, evidence=hits[mode])
                 result = run["result"]
@@ -120,24 +134,27 @@ async def evaluate(index, provider, entries):
 
     def summarize(rows):
         return {
-            "retrieval": {mode: averages([r["retrieval"][mode] for r in rows], ("recall_at_5", "mrr"))
+            "retrieval": {mode: averages([r["retrieval"][mode] for r in rows], fields)
                           for mode in modes},
             "answers": {mode: averages([r["answers"][mode] for r in rows], tuple(TARGETS)[2:])
-                        for mode in ("hybrid", "ontology")} if provider else {},
+                        for mode in ("hybrid", challenger)} if provider else {},
         }
 
     all_results = summarize(cases)
     held_out = summarize([case for case in cases if case["held_out"]])
     selected = "hybrid" if provider else "keyword"
     if provider:
-        base, expanded = (held_out["retrieval"][mode] for mode in ("hybrid", "ontology"))
-        correct, expanded_correct = (held_out["answers"][mode]["correctness"] for mode in ("hybrid", "ontology"))
-        all_correct, all_expanded_correct = (all_results["answers"][mode]["correctness"] for mode in ("hybrid", "ontology"))
+        base, expanded = (held_out["retrieval"][mode] for mode in ("hybrid", challenger))
+        correct, expanded_correct = (held_out["answers"][mode]["correctness"] for mode in ("hybrid", challenger))
+        all_correct, all_expanded_correct = (all_results["answers"][mode]["correctness"] for mode in ("hybrid", challenger))
+        gains = any(expanded[key] > base[key] for key in ("recall_at_5", "mrr"))
         improves = (expanded["recall_at_5"] >= base["recall_at_5"] and expanded["mrr"] >= base["mrr"]
-                    and expanded != base and expanded_correct >= correct and all_expanded_correct >= all_correct)
-        candidate = {**all_results["retrieval"]["ontology"], **all_results["answers"]["ontology"]}
+                    and gains and expanded_correct >= correct and all_expanded_correct >= all_correct)
+        candidate = {**all_results["retrieval"][challenger], **all_results["answers"][challenger]}
+        if ragas and expanded["context_recall_at_5"] < .90:
+            improves = False
         if improves and all(candidate[key] >= threshold for key, threshold in TARGETS.items()):
-            selected = "ontology"
+            selected = challenger
     measured = {**all_results["retrieval"].get(selected, {}), **all_results["answers"].get(selected, {})}
     gates = {key: {"target": target, "actual": measured.get(key),
                    "passed": measured.get(key) is not None and measured[key] >= target}
@@ -168,7 +185,9 @@ async def main(args):
         raise SystemExit("A live evaluation requires a vector index")
 
     async def evaluate_agent(_):
-        report = await evaluate(index, provider, load_benchmark(args.benchmark))
+        if provider:
+            await provider.budget()
+        report = await evaluate(index, provider, load_benchmark(args.benchmark), ragas=args.ragas)
         if provider:
             report["key_budget"] = await provider.budget()
         return {"report": report}
@@ -192,4 +211,5 @@ if __name__ == "__main__":
     parser.add_argument("--output", default=".build/evaluation.json")
     parser.add_argument("--benchmark", default="benchmark/questions.csv")
     parser.add_argument("--keyword-only", action="store_true")
+    parser.add_argument("--ragas", action="store_true", help="Score page IDs and compare live reranking against hybrid")
     raise SystemExit(asyncio.run(main(parser.parse_args())))

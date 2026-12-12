@@ -10,6 +10,7 @@ from google.genai import types
 
 from backend.provider import GENERATION
 from backend.retrieval import query_embedding
+from backend.reranking import rerank
 
 UNSUPPORTED = "I couldn’t find enough evidence in the Cytron tutorials to answer that question."
 ESP8266_LIMIT = "The indexed tutorials do not provide enough ESP8266-specific evidence for this question. Maker ESP32 details must not be used as ESP8266 pin or setup guidance."
@@ -70,6 +71,10 @@ async def answer(index, provider, question, history=(), *, mode="hybrid", eviden
         if evidence is not None:
             return {"hits": evidence, "embedding_usage": {}}
         vector, usage = await query_embedding(provider, question)
+        if mode == "reranked":
+            candidates = index.candidates(question, vector)
+            hits, ranking_usage = await rerank(provider, question, candidates)
+            return {"hits": hits, "embedding_usage": usage, "ranking_usage": ranking_usage}
         return {"hits": index.rank(question, vector, mode), "embedding_usage": usage}
 
     async def generate(state):

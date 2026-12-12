@@ -1,0 +1,180 @@
+{
+  "type": "architecture",
+  "title": "From tutorial pages to cited answers",
+  "eyebrow": "Maker ESP32  /  Grounded chat",
+  "subtitle": "The reranked chat path combines keyword and vector search with graph matches and related passages on the same page.",
+  "motion": "trace",
+  "fonts": "system",
+  "nodes": [
+    {
+      "id": "web",
+      "label": "Browser",
+      "sub": "Chat and PDF viewer",
+      "row": 0,
+      "col": 0,
+      "kind": "input"
+    },
+    {
+      "id": "edge",
+      "label": "Cloudflare Worker",
+      "sub": "Turnstile and quotas",
+      "row": 0,
+      "col": 1,
+      "kind": "security"
+    },
+    {
+      "id": "api",
+      "label": "FastAPI",
+      "sub": "POST /api/chat",
+      "row": 0,
+      "col": 3
+    },
+    {
+      "id": "search",
+      "label": "Find candidates",
+      "sub": "FTS5 + vectors + graph",
+      "row": 1,
+      "col": 3
+    },
+    {
+      "id": "draft",
+      "label": "Generate",
+      "sub": "DeepSeek via OpenRouter",
+      "row": 1,
+      "col": 1
+    },
+    {
+      "id": "check",
+      "label": "Check citations",
+      "sub": "Validate source IDs",
+      "row": 1,
+      "col": 0,
+      "focal": true
+    },
+    {
+      "id": "build",
+      "label": "Compile evidence",
+      "sub": "PDF chunks and quotes",
+      "row": 2,
+      "col": 2
+    },
+    {
+      "id": "db",
+      "label": "SQLite index",
+      "sub": "Text, vectors and links",
+      "row": 2,
+      "col": 3,
+      "kind": "store"
+    },
+    {
+      "id": "rank",
+      "label": "Rerank",
+      "sub": "Up to six pages",
+      "row": 1,
+      "col": 2,
+      "focal": true
+    }
+  ],
+  "edges": [
+    [
+      "web",
+      "edge",
+      "question",
+      "primary"
+    ],
+    [
+      "edge",
+      "api",
+      "forward",
+      "primary"
+    ],
+    [
+      "api",
+      "search",
+      "query",
+      "primary"
+    ],
+    [
+      "search",
+      "rank",
+      "passages",
+      "primary"
+    ],
+    [
+      "rank",
+      "draft",
+      "evidence",
+      "primary"
+    ],
+    [
+      "draft",
+      "check",
+      "draft",
+      "primary"
+    ],
+    [
+      "check",
+      "web",
+      "via API",
+      "return"
+    ],
+    [
+      "build",
+      "db",
+      "write"
+    ],
+    [
+      "db",
+      "search",
+      "load"
+    ]
+  ],
+  "caption": "The reranker chooses one chunk per page. Citation checks run before FastAPI streams the answer. Select a node to inspect its source.",
+  "evidence": [
+    {
+      "id": "web",
+      "file": "frontend/assets/app.js",
+      "line": 253
+    },
+    {
+      "id": "edge",
+      "file": "worker/src/index.js",
+      "line": 116
+    },
+    {
+      "id": "api",
+      "file": "backend/api.py",
+      "line": 120
+    },
+    {
+      "id": "search",
+      "file": "backend/retrieval.py",
+      "line": 110
+    },
+    {
+      "id": "draft",
+      "file": "backend/agents.py",
+      "line": 80
+    },
+    {
+      "id": "check",
+      "file": "backend/agents.py",
+      "line": 57
+    },
+    {
+      "id": "build",
+      "file": "backend/build.py",
+      "line": 42
+    },
+    {
+      "id": "db",
+      "file": "backend/retrieval.py",
+      "line": 21
+    },
+    {
+      "id": "rank",
+      "file": "backend/reranking.py",
+      "line": 5
+    }
+  ]
+}

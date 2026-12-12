@@ -34,7 +34,7 @@ jobs:
         run: |
           sudo apt-get update -qq
           sudo apt-get install -y tesseract-ocr
-          pip install -r requirements-build.txt
+          pip install -r requirements-build.txt -r requirements-eval.txt
           npm ci
       - name: Verify ingestion and offline application
         env:
@@ -51,7 +51,7 @@ jobs:
           npx --no-install wrangler deploy -c worker/wrangler.jsonc --dry-run --outdir .build/worker
       - name: Verify that the packaged index opens on Linux
         run: |
-          python -m backend.evaluation --keyword-only || test "$?" -eq 1
+          python -m backend.evaluation --keyword-only --ragas || test "$?" -eq 1
           test -s .build/evaluation.json
           docker build -f backend/Dockerfile -t cytron-offline .
           docker run --rm --memory=512m cytron-offline python -c 'from backend.retrieval import Index; assert len(Index(".build/index.sqlite").documents) >= 14'

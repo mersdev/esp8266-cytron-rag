@@ -1,36 +1,8 @@
-"""Derive entities and retain the exact evidence for every edge and article."""
+"""Compile graph edges and wiki excerpts with chunk-level provenance."""
 import re
 from collections import defaultdict
 
-ENTITIES = {
-    "board": ["Maker ESP32", "Robo ESP32", "ESP32", "ESP8266", "Arduino UNO", "Raspberry Pi", "micro:bit"],
-    "component": ["buzzer", "relay", "soil moisture sensor", "water pump", "OLED", "DHT11",
-                  "HC-SR04", "RC522", "servo motor", "rain sensor", "NeoPixel", "capacitor", "LED"],
-    "protocol": ["I2C", "SPI", "Bluetooth", "Wi-Fi", "PWM", "HTTP", "NTP"],
-    "platform": ["Blynk", "Telegram", "Favoriot", "Sinric Pro", "Google Home", "Arduino IDE"],
-    "problem": ["brownout", "connection failure", "device not detected", "wrong address",
-                "no pull-ups", "upload fails", "pump doesn't run"],
-}
-ALIASES = {"wifi": "Wi-Fi", "wi fi": "Wi-Fi", "i²c": "I2C", "rfid": "RC522",
-           "sinricpro": "Sinric Pro", "makeresp32": "Maker ESP32"}
-MATCH = re.compile(r"(?<!\w)(?:" + "|".join(
-    re.escape(term) for term in sorted(
-        [term for terms in ENTITIES.values() for term in terms] + list(ALIASES),
-        key=len, reverse=True,
-    )
-) + r"|GPIO[ _-]?\d{1,2})(?!\w)", re.I)
-CANONICAL = {term.lower(): (kind, term) for kind, terms in ENTITIES.items() for term in terms}
-
-
-def entities(text):
-    results = set()
-    for match in MATCH.finditer(text):
-        term = match[0].lower()
-        if term.startswith("gpio"):
-            results.add(("pin", "GPIO" + re.search(r"\d+", term)[0]))
-        else:
-            results.add(CANONICAL[ALIASES.get(term, term).lower()])
-    return sorted(results)
+from backend.ontology import entities
 
 
 def compile_knowledge(db):
@@ -53,7 +25,7 @@ def compile_knowledge(db):
             evidence[node].append((ref, excerpt))
             if (kind, label) != project:
                 source = f"project:{project[1]}"
-                edges[(source, node, "mentions", chunk)] = ref
+                edges[(source, node, "mentions", chunk)] = excerpts[0]
         for fragment in re.split(r"(?<=[.!?])\s+(?=[A-Z])|\n", content):
             found = entities(fragment)
             if len(found) == 2:
@@ -63,7 +35,7 @@ def compile_knowledge(db):
                     relation = "connected to"
                 elif re.search(r"\b(?:driven with|driven by|controlled by)\b", fragment, re.I):
                     relation = "control association"
-                edges[(a, b, relation, chunk)] = ref
+                edges[(a, b, relation, chunk)] = fragment.strip()
     for node, (kind, label) in sorted(nodes.items()):
         db.execute("INSERT INTO entities VALUES (?,?,?)", (node, kind, label))
         seen = set()
@@ -73,4 +45,21 @@ def compile_knowledge(db):
                 continue
             seen.add((ref["document"], ref["page"]))
             db.execute("INSERT INTO mentions VALUES (?,?,?)", (node, ref["chunk"], excerpt))
-    db.executemany("INSERT INTO relationships VALUES (?,?,?,?)", sorted(edges))
+    db.executemany("INSERT INTO relationships VALUES (?,?,?,?,?)",
+                   [(*edge, quote) for edge, quote in sorted(edges.items())])
+    validate_graph(db)
+
+
+def validate_graph(db):
+    """Reject dangling or ungrounded edges before publishing the new index."""
+    broken = db.execute("""
+        SELECT r.chunk FROM relationships r
+        LEFT JOIN chunks c ON c.id = r.chunk
+        LEFT JOIN entities a ON a.id = r.source
+        LEFT JOIN entities b ON b.id = r.target
+        WHERE a.id IS NULL OR b.id IS NULL OR c.id IS NULL
+           OR length(trim(r.quote)) = 0 OR instr(c.text, r.quote) = 0
+        LIMIT 1
+    """).fetchone()
+    if broken:
+        raise ValueError(f"Missing graph evidence for chunk {broken[0]}")

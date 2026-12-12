@@ -1,0 +1,1522 @@
+{
+  "index": "27cb1b9e96191a8b",
+  "model": "deepseek/deepseek-v4.1-flash-1017",
+  "ragas": "0.4.3 ID-based context metrics only",
+  "judge": "Custom same-model answer judge",
+  "all": {
+    "correctness": 1,
+    "evidence_supported": 1,
+    "citation_validity": 1,
+    "hybrid_context_recall_at_5": 0.85,
+    "hybrid_context_precision_at_5": 0.196,
+    "hybrid_mrr": 0.6953333333333334,
+    "reranked_context_recall_at_5": 0.97,
+    "reranked_context_precision_at_5": 0.228,
+    "reranked_mrr": 0.8733333333333333,
+    "refusal_accuracy": 1
+  },
+  "held_out": {
+    "correctness": 1,
+    "evidence_supported": 1,
+    "citation_validity": 1,
+    "hybrid_context_recall_at_5": 0.88,
+    "hybrid_context_precision_at_5": 0.2,
+    "hybrid_mrr": 0.7056666666666667,
+    "reranked_context_recall_at_5": 0.96,
+    "reranked_context_precision_at_5": 0.224,
+    "reranked_mrr": 0.9,
+    "refusal_accuracy": 1
+  },
+  "cases": [
+    {
+      "id": 1,
+      "held_out": false,
+      "category": "hardware",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        5,
+        4,
+        3,
+        19,
+        15
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        5,
+        15,
+        16,
+        18,
+        131
+      ]
+    },
+    {
+      "id": 2,
+      "held_out": true,
+      "category": "hardware",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        4,
+        3,
+        23,
+        19,
+        5
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        4,
+        15,
+        23,
+        3,
+        19
+      ]
+    },
+    {
+      "id": 3,
+      "held_out": false,
+      "category": "hardware",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        5,
+        82,
+        6,
+        4,
+        146
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        5,
+        147,
+        58,
+        148,
+        146
+      ]
+    },
+    {
+      "id": 4,
+      "held_out": true,
+      "category": "hardware",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        14,
+        4,
+        13,
+        3,
+        15
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        14,
+        13,
+        4,
+        15,
+        20
+      ]
+    },
+    {
+      "id": 5,
+      "held_out": false,
+      "category": "hardware",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        4,
+        54,
+        23,
+        138,
+        3
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        4,
+        113,
+        3,
+        15,
+        23
+      ]
+    },
+    {
+      "id": 6,
+      "held_out": true,
+      "category": "hardware",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        2,
+        110,
+        11,
+        150,
+        3
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        2,
+        3,
+        4,
+        6,
+        5
+      ]
+    },
+    {
+      "id": 7,
+      "held_out": false,
+      "category": "hardware",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 0.0,
+      "hybrid_context_precision_at_5": 0.0,
+      "hybrid_mrr": 0.16666666666666666,
+      "hybrid_pages": [
+        25,
+        26,
+        24,
+        30,
+        32
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 0.5,
+      "reranked_pages": [
+        25,
+        28,
+        31,
+        32,
+        116
+      ]
+    },
+    {
+      "id": 8,
+      "held_out": true,
+      "category": "hardware",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        111,
+        82,
+        110,
+        108,
+        109
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        111,
+        110,
+        116,
+        108,
+        109
+      ]
+    },
+    {
+      "id": 9,
+      "held_out": false,
+      "category": "hardware",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        111,
+        109,
+        110,
+        116,
+        82
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        111,
+        110,
+        109,
+        116,
+        82
+      ]
+    },
+    {
+      "id": 10,
+      "held_out": true,
+      "category": "hardware",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.5,
+      "hybrid_pages": [
+        110,
+        112,
+        115,
+        109,
+        108
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        112,
+        110,
+        115,
+        109,
+        108
+      ]
+    },
+    {
+      "id": 11,
+      "held_out": false,
+      "category": "programming",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        5,
+        19,
+        20,
+        134,
+        4
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        5,
+        16,
+        18,
+        19,
+        15
+      ]
+    },
+    {
+      "id": 12,
+      "held_out": true,
+      "category": "programming",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        20,
+        17,
+        19,
+        15,
+        14
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        20,
+        15,
+        17,
+        19,
+        4
+      ]
+    },
+    {
+      "id": 13,
+      "held_out": false,
+      "category": "programming",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        49,
+        56,
+        47,
+        50,
+        52
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        49,
+        50,
+        51,
+        47,
+        55
+      ]
+    },
+    {
+      "id": 14,
+      "held_out": true,
+      "category": "programming",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        52,
+        47,
+        54,
+        55,
+        56
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        52,
+        54,
+        47,
+        51,
+        53
+      ]
+    },
+    {
+      "id": 15,
+      "held_out": false,
+      "category": "programming",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        54,
+        52,
+        55,
+        50,
+        47
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        54,
+        51,
+        50,
+        52,
+        55
+      ]
+    },
+    {
+      "id": 16,
+      "held_out": true,
+      "category": "programming",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        13,
+        14,
+        9,
+        7,
+        15
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        13,
+        14,
+        7,
+        8,
+        2
+      ]
+    },
+    {
+      "id": 17,
+      "held_out": false,
+      "category": "programming",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        29,
+        26,
+        28,
+        30,
+        24
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        29,
+        28,
+        26,
+        27,
+        30
+      ]
+    },
+    {
+      "id": 18,
+      "held_out": true,
+      "category": "programming",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.25,
+      "hybrid_pages": [
+        57,
+        68,
+        69,
+        79,
+        67
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        79,
+        67,
+        57,
+        69,
+        62
+      ]
+    },
+    {
+      "id": 19,
+      "held_out": false,
+      "category": "programming",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 0.0,
+      "hybrid_context_precision_at_5": 0.0,
+      "hybrid_mrr": 0.16666666666666666,
+      "hybrid_pages": [
+        136,
+        125,
+        142,
+        135,
+        137
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 0.5,
+      "reranked_pages": [
+        133,
+        141,
+        125,
+        142,
+        139
+      ]
+    },
+    {
+      "id": 20,
+      "held_out": true,
+      "category": "programming",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        113,
+        112,
+        116,
+        108,
+        110
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        113,
+        116,
+        114,
+        112,
+        110
+      ]
+    },
+    {
+      "id": 21,
+      "held_out": false,
+      "category": "project",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.5,
+      "hybrid_pages": [
+        26,
+        27,
+        30,
+        24,
+        29
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 0.5,
+      "reranked_pages": [
+        26,
+        27,
+        29,
+        30,
+        25
+      ]
+    },
+    {
+      "id": 22,
+      "held_out": true,
+      "category": "project",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        27,
+        29,
+        31,
+        26,
+        28
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        27,
+        31,
+        28,
+        30,
+        29
+      ]
+    },
+    {
+      "id": 23,
+      "held_out": false,
+      "category": "project",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.5,
+      "hybrid_pages": [
+        32,
+        30,
+        29,
+        25,
+        24
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        30,
+        29,
+        28,
+        31,
+        32
+      ]
+    },
+    {
+      "id": 24,
+      "held_out": true,
+      "category": "project",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        41,
+        45,
+        135,
+        33,
+        44
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        41,
+        19,
+        149,
+        135,
+        42
+      ]
+    },
+    {
+      "id": 25,
+      "held_out": false,
+      "category": "project",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.5,
+      "hybrid_pages": [
+        33,
+        44,
+        45,
+        43,
+        46
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        44,
+        43,
+        36,
+        37,
+        38
+      ]
+    },
+    {
+      "id": 26,
+      "held_out": true,
+      "category": "project",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        48,
+        47,
+        56,
+        55,
+        51
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        48,
+        47,
+        53,
+        55,
+        51
+      ]
+    },
+    {
+      "id": 27,
+      "held_out": false,
+      "category": "project",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.25,
+      "hybrid_pages": [
+        55,
+        47,
+        56,
+        54,
+        50
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 0.5,
+      "reranked_pages": [
+        55,
+        54,
+        50,
+        51,
+        47
+      ]
+    },
+    {
+      "id": 28,
+      "held_out": true,
+      "category": "project",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.25,
+      "hybrid_pages": [
+        107,
+        106,
+        100,
+        104,
+        102
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        104,
+        105,
+        106,
+        100,
+        102
+      ]
+    },
+    {
+      "id": 29,
+      "held_out": false,
+      "category": "project",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        60,
+        72,
+        61,
+        66,
+        74
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        60,
+        61,
+        72,
+        66,
+        74
+      ]
+    },
+    {
+      "id": 30,
+      "held_out": true,
+      "category": "project",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.3333333333333333,
+      "hybrid_pages": [
+        117,
+        123,
+        122,
+        121,
+        118
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        122,
+        121,
+        117,
+        123,
+        27
+      ]
+    },
+    {
+      "id": 31,
+      "held_out": false,
+      "category": "troubleshooting",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.5,
+      "hybrid_pages": [
+        12,
+        13,
+        10,
+        7,
+        147
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        13,
+        12,
+        50,
+        11,
+        41
+      ]
+    },
+    {
+      "id": 32,
+      "held_out": true,
+      "category": "troubleshooting",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        115,
+        108,
+        116,
+        110,
+        113
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        115,
+        108,
+        116,
+        112,
+        97
+      ]
+    },
+    {
+      "id": 33,
+      "held_out": false,
+      "category": "troubleshooting",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        115,
+        108,
+        110,
+        112,
+        113
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        115,
+        112,
+        110,
+        108,
+        113
+      ]
+    },
+    {
+      "id": 34,
+      "held_out": true,
+      "category": "troubleshooting",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        32,
+        25,
+        30,
+        27,
+        26
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        32,
+        25,
+        26,
+        30,
+        115
+      ]
+    },
+    {
+      "id": 35,
+      "held_out": false,
+      "category": "troubleshooting",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        106,
+        100,
+        104,
+        102,
+        103
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        106,
+        98,
+        105,
+        102,
+        103
+      ]
+    },
+    {
+      "id": 36,
+      "held_out": true,
+      "category": "troubleshooting",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        123,
+        118,
+        122,
+        121,
+        117
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        123,
+        117,
+        118,
+        122,
+        119
+      ]
+    },
+    {
+      "id": 37,
+      "held_out": false,
+      "category": "troubleshooting",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 0.0,
+      "hybrid_context_precision_at_5": 0.0,
+      "hybrid_mrr": 0.16666666666666666,
+      "hybrid_pages": [
+        2,
+        106,
+        116,
+        114,
+        3
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        123,
+        106,
+        116,
+        108,
+        100
+      ]
+    },
+    {
+      "id": 38,
+      "held_out": true,
+      "category": "troubleshooting",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        151,
+        146,
+        150,
+        153,
+        149
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        151,
+        150,
+        146,
+        153,
+        152
+      ]
+    },
+    {
+      "id": 39,
+      "held_out": false,
+      "category": "troubleshooting",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 1.0,
+      "hybrid_pages": [
+        152,
+        145,
+        150,
+        147,
+        153
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 1.0,
+      "reranked_pages": [
+        152,
+        150,
+        145,
+        148,
+        149
+      ]
+    },
+    {
+      "id": 40,
+      "held_out": true,
+      "category": "troubleshooting",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 0.0,
+      "hybrid_context_precision_at_5": 0.0,
+      "hybrid_mrr": 0,
+      "hybrid_pages": [
+        98,
+        82,
+        48,
+        81,
+        86
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 0.5,
+      "reranked_pages": [
+        98,
+        83,
+        82,
+        95,
+        115
+      ]
+    },
+    {
+      "id": 41,
+      "held_out": false,
+      "category": "cross",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.4,
+      "hybrid_mrr": 0.6666666666666666,
+      "hybrid_pages": [
+        147,
+        150,
+        5,
+        145,
+        148
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.4,
+      "reranked_mrr": 0.75,
+      "reranked_pages": [
+        5,
+        147,
+        148,
+        149,
+        150
+      ]
+    },
+    {
+      "id": 42,
+      "held_out": true,
+      "category": "cross",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.4,
+      "hybrid_mrr": 0.625,
+      "hybrid_pages": [
+        147,
+        150,
+        152,
+        5,
+        146
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.4,
+      "reranked_mrr": 0.75,
+      "reranked_pages": [
+        147,
+        5,
+        150,
+        149,
+        152
+      ]
+    },
+    {
+      "id": 43,
+      "held_out": false,
+      "category": "cross",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 0.5,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.5,
+      "hybrid_pages": [
+        101,
+        100,
+        106,
+        102,
+        82
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.4,
+      "reranked_mrr": 0.75,
+      "reranked_pages": [
+        101,
+        5,
+        147,
+        106,
+        102
+      ]
+    },
+    {
+      "id": 44,
+      "held_out": true,
+      "category": "cross",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 0.5,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.16666666666666666,
+      "hybrid_pages": [
+        25,
+        32,
+        58,
+        27,
+        26
+      ],
+      "reranked_context_recall_at_5": 0.5,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 0.25,
+      "reranked_pages": [
+        25,
+        58,
+        32,
+        57,
+        27
+      ]
+    },
+    {
+      "id": 45,
+      "held_out": false,
+      "category": "cross",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 1.0,
+      "hybrid_context_precision_at_5": 0.4,
+      "hybrid_mrr": 0.375,
+      "hybrid_pages": [
+        26,
+        119,
+        120,
+        27,
+        29
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.4,
+      "reranked_mrr": 0.41666666666666663,
+      "reranked_pages": [
+        26,
+        27,
+        119,
+        29,
+        28
+      ]
+    },
+    {
+      "id": 46,
+      "held_out": true,
+      "category": "cross",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 0.5,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.1,
+      "hybrid_pages": [
+        123,
+        117,
+        118,
+        26,
+        122
+      ],
+      "reranked_context_recall_at_5": 0.5,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 0.5,
+      "reranked_pages": [
+        122,
+        27,
+        26,
+        24,
+        29
+      ]
+    },
+    {
+      "id": 47,
+      "held_out": false,
+      "category": "cross",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 0.5,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.5,
+      "hybrid_pages": [
+        49,
+        50,
+        47,
+        55,
+        56
+      ],
+      "reranked_context_recall_at_5": 0.5,
+      "reranked_context_precision_at_5": 0.2,
+      "reranked_mrr": 0.5,
+      "reranked_pages": [
+        49,
+        50,
+        51,
+        7,
+        112
+      ]
+    },
+    {
+      "id": 48,
+      "held_out": true,
+      "category": "cross",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 0.5,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.25,
+      "hybrid_pages": [
+        47,
+        49,
+        55,
+        54,
+        116
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.4,
+      "reranked_mrr": 0.75,
+      "reranked_pages": [
+        49,
+        112,
+        50,
+        47,
+        108
+      ]
+    },
+    {
+      "id": 49,
+      "held_out": false,
+      "category": "cross",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 0.5,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.3333333333333333,
+      "hybrid_pages": [
+        106,
+        101,
+        100,
+        105,
+        102
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.4,
+      "reranked_mrr": 0.75,
+      "reranked_pages": [
+        101,
+        58,
+        5,
+        147,
+        106
+      ]
+    },
+    {
+      "id": 50,
+      "held_out": true,
+      "category": "cross",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "hybrid_context_recall_at_5": 0.5,
+      "hybrid_context_precision_at_5": 0.2,
+      "hybrid_mrr": 0.16666666666666666,
+      "hybrid_pages": [
+        116,
+        108,
+        115,
+        81,
+        114
+      ],
+      "reranked_context_recall_at_5": 1.0,
+      "reranked_context_precision_at_5": 0.4,
+      "reranked_mrr": 0.75,
+      "reranked_pages": [
+        83,
+        115,
+        98,
+        81,
+        110
+      ]
+    },
+    {
+      "id": 51,
+      "held_out": false,
+      "category": "unsupported",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "refusal_accuracy": true
+    },
+    {
+      "id": 52,
+      "held_out": true,
+      "category": "unsupported",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "refusal_accuracy": true
+    },
+    {
+      "id": 53,
+      "held_out": false,
+      "category": "unsupported",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "refusal_accuracy": true
+    },
+    {
+      "id": 54,
+      "held_out": true,
+      "category": "unsupported",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "refusal_accuracy": true
+    },
+    {
+      "id": 55,
+      "held_out": false,
+      "category": "unsupported",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "refusal_accuracy": true
+    },
+    {
+      "id": 56,
+      "held_out": true,
+      "category": "unsupported",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "refusal_accuracy": true
+    },
+    {
+      "id": 57,
+      "held_out": false,
+      "category": "unsupported",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "refusal_accuracy": true
+    },
+    {
+      "id": 58,
+      "held_out": true,
+      "category": "unsupported",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "refusal_accuracy": true
+    },
+    {
+      "id": 59,
+      "held_out": false,
+      "category": "unsupported",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "refusal_accuracy": true
+    },
+    {
+      "id": 60,
+      "held_out": true,
+      "category": "unsupported",
+      "correctness": true,
+      "evidence_supported": true,
+      "citation_validity": true,
+      "refusal_accuracy": true
+    }
+  ]
+}

@@ -9,7 +9,7 @@ from pathlib import Path
 import numpy as np
 
 from backend.ingestion import SCHEMA_VERSION
-from backend.knowledge import entities
+from backend.ontology import entities
 from backend.provider import EMBEDDING
 
 
@@ -27,6 +27,7 @@ class Index:
             raise ValueError("Rebuild the index for this schema version")
         self.documents = {row["id"]: dict(row) for row in self.db.execute("SELECT * FROM documents")}
         self.chunks = {}
+        self.page_chunks = defaultdict(list)
         vectors = []
         for row in self.db.execute("SELECT * FROM chunks ORDER BY id"):
             doc = self.documents[row["document"]]
@@ -35,6 +36,7 @@ class Index:
                 "chunk": cid, "document": doc["id"], "title": doc["title"], "pdf": doc["pdf"],
                 "page": row["page"], "total": doc["total"], "text": row["text"],
             }
+            self.page_chunks[row["document"], row["page"]].append(cid)
             if row["vector"] is not None:
                 vectors.append(np.frombuffer(row["vector"], dtype="<f4"))
         if vectors and (len(vectors) != len(self.chunks) or self.meta["embedding"] != EMBEDDING):
@@ -56,7 +58,7 @@ class Index:
         if not terms:
             return []
         return [row[0] for row in self.db.execute(
-            "SELECT rowid FROM search WHERE search MATCH ? ORDER BY bm25(search,0.35,1),rowid LIMIT 12",
+            "SELECT rowid FROM search WHERE search MATCH ? ORDER BY bm25(search),rowid LIMIT 12",
             (" OR ".join(terms),),
         )]
 
@@ -76,7 +78,7 @@ class Index:
         positions = {cid: i for i, cid in enumerate(seed)}
         return sorted(votes, key=lambda cid: (-votes[cid], positions.get(cid, 99), cid))[:12]
 
-    def rank(self, question, vector, mode="hybrid"):
+    def rank(self, question, vector, mode="hybrid", *, limit=6):
         question = query_text(question)
         if mode == "keyword":
             ranked = self.keyword(question)
@@ -101,9 +103,19 @@ class Index:
             if page not in pages:
                 pages.add(page)
                 selected.append(hit)
-            if len(selected) == 6:
+            if len(selected) == limit:
                 break
         return selected
+
+    def candidates(self, question, vector):
+        """Keep hybrid seeds, then add graph matches and siblings on the best pages."""
+        seeds = self.rank(question, vector, limit=24)
+        ids = dict.fromkeys(h["chunk"] for h in seeds)
+        for cid in self.expand(question, ids)[:4]:
+            ids[cid] = None
+        for hit in seeds[:6]:
+            ids.update(dict.fromkeys(self.page_chunks[hit["document"], hit["page"]]))
+        return [self.chunks[cid] for cid in list(ids)[:32]]
 
     def library(self):
         docs = []
@@ -127,14 +139,14 @@ class Index:
 
     def graph(self):
         edges = defaultdict(list)
-        for source, target, relation, chunk in self.db.execute(
-            "SELECT source,target,relation,chunk FROM relationships ORDER BY source,target,relation,chunk"
+        for source, target, relation, chunk, quote in self.db.execute(
+            "SELECT source,target,relation,chunk,quote FROM relationships ORDER BY source,target,relation,chunk"
         ):
             evidence = edges[source, target, relation]
             if len(evidence) < 4:
                 ref = self.source(chunk)
                 if not any((r["pdf"], r["page"]) == (ref["pdf"], ref["page"]) for r in evidence):
-                    evidence.append(ref)
+                    evidence.append({**ref, "quote": quote})
         return {
             "nodes": [dict(row) for row in self.db.execute("SELECT * FROM entities ORDER BY label")],
             "edges": [{"source": a, "target": b, "relation": rel, "sources": sources}

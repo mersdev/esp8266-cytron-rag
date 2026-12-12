@@ -4,6 +4,21 @@ Search the 14 tutorials in the 153-page Maker ESP32 bundle. The web app provides
 
 Google ADK runs the indexing, knowledge compilation, retrieval, answering, verification and evaluation steps. SQLite stores the corpus and FTS5 index, and NumPy searches the normalized vectors in memory. Cloudflare serves the browser app and PDF and protects the Render API. OpenRouter provides Qwen3 embeddings and DeepSeek generation.
 
+## Follow a question through the code
+
+[Interactive diagram](diagrams/cytron.html) · [Live benchmark results](benchmark/live-results.json) · [Reviewed questions](benchmark/questions.csv)
+
+| Stage | Start here | What to look for |
+| --- | --- | --- |
+| Build | [build.py](backend/build.py) → [ingestion.py](backend/ingestion.py) | Extract PDF pages, split overlapping chunks, cache embeddings and index stemmed text. |
+| Connect | [ontology.py](backend/ontology.py) → [knowledge.py](backend/knowledge.py) | Resolve aliases, compile relationships and verify every supporting quote before replacing the index. |
+| Search | [retrieval.py](backend/retrieval.py) → [reranking.py](backend/reranking.py) | Combine keyword and vector ranks, add graph hits and same-page siblings, then choose up to six distinct pages. |
+| Answer | [agents.py](backend/agents.py) → [api.py](backend/api.py) | Generate using numbered passages, reject unknown citations and stream the checked result. |
+| Measure | [evaluation.py](backend/evaluation.py) → [ragas_metrics.py](backend/ragas_metrics.py) | Compare ranked pages with the reviewed evidence and judge answer quality separately. |
+| Explore | [Worker](worker/src/index.js) → [browser](frontend/assets/app.js) | Follow request checks, PDF previews, graph quotes and evaluation tables. |
+
+For example, asking which GPIO drives the buzzer starts with a keyword lookup and an embedding search. Reciprocal rank fusion combines the two lists. In reranked mode, up to 24 seed pages compete with graph matches and sibling chunks, capped at 32 passages. The model orders passage IDs. If it returns invalid IDs, the original ranking supplies the fallback. Each citation opens the original PDF page.
+
 ## Run locally
 
 Install Python 3.14, Node.js 24 or later, and Tesseract with English language data.
@@ -11,10 +26,10 @@ Install Python 3.14, Node.js 24 or later, and Tesseract with English language da
 ~~~sh
 python3.14 -m venv .venv
 . .venv/bin/activate
-pip install -r requirements-build.txt
+pip install -r requirements-build.txt -r requirements-eval.txt
 npm ci
 python -m backend.build --extract-only
-python -m backend.evaluation --keyword-only
+python -m backend.evaluation --keyword-only --ragas
 npm run stage
 CYTRON_LOCAL=1 uvicorn backend.api:app --host 127.0.0.1 --port 8000
 ~~~
@@ -26,7 +41,7 @@ For live local generation, export a **fresh** dedicated `OPENROUTER_API_KEY` in 
 ~~~sh
 python -m backend.provider
 OMP_THREAD_LIMIT=1 python -m backend.build
-python -m backend.evaluation
+python -m backend.evaluation --ragas
 npm run stage
 CYTRON_LOCAL=1 uvicorn backend.api:app --host 127.0.0.1 --port 8000
 ~~~
@@ -37,8 +52,11 @@ Run `python -m unittest discover -s tests` and `node --test tests/worker.test.js
 
 - Add PDFs under `data/`. A file without the Cytron section markers is indexed as one tutorial. Each page is catalogued, including front matter or pages that could not be read. The build prints OCR and diagram review counts. The library shows flagged pages per tutorial.
 - A chunk stays on its PDF page. Extraction and vectors are cached in `.build/cache/` by source SHA-256 or embedding input hash. The build atomically replaces the index after compilation. Wiki excerpts and graph edges link back to a document ID, physical page number and chunk ID.
-- `benchmark/questions.csv` contains 10 reviewed questions in each of six categories. A pipe separates required facts. A plus separates required evidence groups, and a slash allows alternative pages within a group. Even-numbered questions within each category are held out for the ontology decision.
-- Evaluation measures page-level Recall@5 and MRR over required evidence groups across keyword, vector, hybrid and hybrid with ontology expansion. A separate model prompt grades the two hybrid answer sets. Citation membership is checked deterministically. Hybrid with ontology is eligible only when held-out retrieval improves, answer correctness is preserved, and its release gates pass.
+- `benchmark/questions.csv` contains 10 reviewed questions in each of six categories. A pipe separates required facts. A plus separates required evidence groups, and a slash allows alternative pages within a group. Even-numbered questions in each category form the held-out split.
+- With `--ragas`, the live evaluation compares hybrid answers against reranked answers. The API uses reranking only for a matching, passing report that selects it. Selection requires held-out context recall of at least 90%, retrieval improvement without regression, preserved correctness and the existing quality gates. Without this flag, the challenger is ontology expansion.
+- RAGAS compares the first five distinct pages with the reviewed evidence groups. A question with one reference page and five retrieved pages can score 100% recall and only 20% ID precision. The ten unsupported questions count toward refusal accuracy and are excluded from retrieval averages. The model judge is separate from RAGAS and defaults to the generation model.
+- The [recorded diagnostic run](benchmark/live-results.json) used live embeddings, reranking, answers and same-model grading. It compares retrieval for both modes and grades only reranked answers. It does not authorize a release. The release workflow also compares baseline answers and checks the monthly key limit.
+- Design references include [NVIDIA Auto Ontology](https://github.com/NVIDIA/auto-ontology) for term reconciliation, [Helix Foundry](https://github.com/HelixDB/helix-foundry) for source tracing and load validation, and [WeKnora](https://github.com/Tencent/WeKnora) for hybrid retrieval, reranking and parent-child context. Here the physical PDF page is the parent, and its chunks retain their own citation IDs.
 - A chat stream sends status and heartbeat events while retrieval and generation run. It publishes the answer and PDF citations after citation validation. Requests use the current question and up to four prior questions from the browser session.
 
 ## Configure the first private release

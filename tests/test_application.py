@@ -11,10 +11,10 @@ import numpy as np
 from fastapi.testclient import TestClient
 
 from backend import api
-from backend.agents import answer, verify
-from backend.evaluation import load_benchmark, score_retrieval
+from backend.chat.agents import answer, verify
+from backend.evaluation.runner import load_benchmark, score_retrieval
 from backend.provider import OpenRouter
-from backend.retrieval import Index
+from backend.chat.retrieval import Index
 
 INDEX = Path(".build/index.sqlite")
 

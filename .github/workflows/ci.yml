@@ -54,4 +54,4 @@ jobs:
           python -m backend.evaluation --keyword-only --ragas || test "$?" -eq 1
           test -s .build/evaluation.json
           docker build -f backend/Dockerfile -t cytron-offline .
-          docker run --rm --memory=512m cytron-offline python -c 'from backend.retrieval import Index; assert len(Index(".build/index.sqlite").documents) >= 14'
+          docker run --rm --memory=512m cytron-offline python -c 'from backend.chat.retrieval import Index; assert len(Index(".build/index.sqlite").documents) >= 14'

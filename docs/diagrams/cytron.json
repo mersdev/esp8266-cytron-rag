@@ -148,17 +148,17 @@
     },
     {
       "id": "search",
-      "file": "backend/retrieval.py",
+      "file": "backend/chat/retrieval.py",
       "line": 110
     },
     {
       "id": "draft",
-      "file": "backend/agents.py",
+      "file": "backend/chat/agents.py",
       "line": 80
     },
     {
       "id": "check",
-      "file": "backend/agents.py",
+      "file": "backend/chat/agents.py",
       "line": 57
     },
     {
@@ -168,12 +168,12 @@
     },
     {
       "id": "db",
-      "file": "backend/retrieval.py",
+      "file": "backend/chat/retrieval.py",
       "line": 21
     },
     {
       "id": "rank",
-      "file": "backend/reranking.py",
+      "file": "backend/chat/reranking.py",
       "line": 5
     }
   ]

@@ -6,16 +6,17 @@ Google ADK runs the indexing, knowledge compilation, retrieval, answering, verif
 
 ## Follow a question through the code
 
-[Interactive diagram](diagrams/cytron.html) · [Live benchmark results](benchmark/live-results.json) · [Reviewed questions](benchmark/questions.csv)
+[Interactive diagram](docs/diagrams/cytron.html) · [Live benchmark results](benchmark/live-results.json) · [Reviewed questions](benchmark/questions.csv)
 
 | Stage | Start here | What to look for |
 | --- | --- | --- |
-| Build | [build.py](backend/build.py) → [ingestion.py](backend/ingestion.py) | Extract PDF pages, split overlapping chunks, cache embeddings and index stemmed text. |
-| Connect | [ontology.py](backend/ontology.py) → [knowledge.py](backend/knowledge.py) | Resolve aliases, compile relationships and verify every supporting quote before replacing the index. |
-| Search | [retrieval.py](backend/retrieval.py) → [reranking.py](backend/reranking.py) | Combine keyword and vector ranks, add graph hits and same-page siblings, then choose up to six distinct pages. |
-| Answer | [agents.py](backend/agents.py) → [api.py](backend/api.py) | Generate using numbered passages, reject unknown citations and stream the checked result. |
-| Measure | [evaluation.py](backend/evaluation.py) → [ragas_metrics.py](backend/ragas_metrics.py) | Compare ranked pages with the reviewed evidence and judge answer quality separately. |
-| Explore | [Worker](worker/src/index.js) → [browser](frontend/assets/app.js) | Follow request checks, PDF previews, graph quotes and evaluation tables. |
+| 1 · Send | [browser](frontend/assets/app.js) → [Worker](worker/src/index.js) | Find `/api/chat` to see how the browser sends a question and the deployed Worker checks it. |
+| 2 · Handle | [api.py](backend/api.py) → [agents.py](backend/chat/agents.py) | Follow `chat()` into `answer()`. The agent verifies citation numbers before streaming. |
+| 3 · Search | [retrieval.py](backend/chat/retrieval.py) → [reranking.py](backend/chat/reranking.py) | Combine keyword and vector ranks, add graph hits and same-page siblings, then choose up to six distinct pages. |
+| 4 · Build | [data](data/) → [build.py](backend/build.py) → [ingestion.py](backend/indexing/ingestion.py) | Extract PDF pages, split overlapping chunks, cache embeddings and index stemmed text. |
+| 5 · Connect | [ontology.py](backend/indexing/ontology.py) → [knowledge.py](backend/indexing/knowledge.py) | Resolve aliases, compile relationships and verify every supporting quote before replacing the index. |
+| 6 · Measure | [runner.py](backend/evaluation/runner.py) → [ragas_metrics.py](backend/evaluation/ragas_metrics.py) | Compare ranked pages with the reviewed evidence and judge answer quality separately. |
+| 7 · Check | [tests](tests/) · [scripts](scripts/) · [workflows](.github/workflows/) | Read the regression tests, then inspect how CI stages and releases the app. |
 
 For example, asking which GPIO drives the buzzer starts with a keyword lookup and an embedding search. Reciprocal rank fusion combines the two lists. In reranked mode, up to 24 seed pages compete with graph matches and sibling chunks, capped at 32 passages. The model orders passage IDs. If it returns invalid IDs, the original ranking supplies the fallback. Each citation opens the original PDF page.
 

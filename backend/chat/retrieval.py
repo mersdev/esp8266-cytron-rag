@@ -8,8 +8,8 @@ from pathlib import Path
 
 import numpy as np
 
-from backend.ingestion import SCHEMA_VERSION
-from backend.ontology import entities
+from backend.indexing.ingestion import SCHEMA_VERSION
+from backend.indexing.ontology import entities
 from backend.provider import EMBEDDING
 
 

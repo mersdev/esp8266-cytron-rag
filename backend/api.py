@@ -13,9 +13,9 @@ from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel, Field, StringConstraints
 from typing import Annotated
 
-from backend.agents import answer
+from backend.chat.agents import answer
 from backend.provider import OpenRouter
-from backend.retrieval import Index
+from backend.chat.retrieval import Index
 
 BUILD = Path(os.getenv("CYTRON_BUILD_DIR", ".build"))
 LOCAL = os.getenv("CYTRON_LOCAL") == "1"

@@ -2,7 +2,7 @@
 import re
 from collections import defaultdict
 
-from backend.ontology import entities
+from backend.indexing.ontology import entities
 
 
 def compile_knowledge(db):

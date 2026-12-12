@@ -9,7 +9,7 @@
   "scale": "auto",
   "fps": 30,
   "duration": "auto",
-  "outputDir": "diagrams",
+  "outputDir": "docs/diagrams",
   "profile": null,
   "watermark": true,
   "fonts": "google"

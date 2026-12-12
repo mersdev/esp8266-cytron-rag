@@ -7,9 +7,9 @@ import sqlite3
 import tempfile
 from pathlib import Path
 
-from backend.agents import run_workflow
-from backend.ingestion import build, extract
-from backend.knowledge import compile_knowledge
+from backend.chat.agents import run_workflow
+from backend.indexing.ingestion import build, extract
+from backend.indexing.knowledge import compile_knowledge
 from backend.provider import OpenRouter
 
 

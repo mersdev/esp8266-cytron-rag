@@ -1,5 +1,4 @@
 """Private held-out evaluation. An unsuccessful live or offline run exits nonzero."""
-import argparse
 import asyncio
 import csv
 import json
@@ -9,10 +8,10 @@ from collections import Counter
 from pathlib import Path
 from statistics import mean, quantiles
 
-from backend.agents import answer, run_workflow
+from backend.chat.agents import answer, run_workflow
 from backend.provider import GENERATION, OpenRouter
-from backend.retrieval import Index, query_embedding
-from backend.reranking import rerank
+from backend.chat.retrieval import Index, query_embedding
+from backend.chat.reranking import rerank
 
 MODES = ("keyword", "vector", "hybrid", "ontology")
 TARGETS = {
@@ -62,7 +61,7 @@ async def evaluate(index, provider, entries, *, ragas=False):
     challenger = "reranked" if ragas else "ontology"
     fields = ("recall_at_5", "mrr")
     if ragas:
-        from backend.ragas_metrics import score_pages
+        from backend.evaluation.ragas_metrics import score_pages
         fields += ("context_recall_at_5", "context_precision_at_5")
     cases = []
     usage = Counter()
@@ -203,13 +202,3 @@ async def main(args):
         if provider:
             await provider.client.aclose()
         index.db.close()
-
-
-if __name__ == "__main__":
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--index", default=".build/index.sqlite")
-    parser.add_argument("--output", default=".build/evaluation.json")
-    parser.add_argument("--benchmark", default="benchmark/questions.csv")
-    parser.add_argument("--keyword-only", action="store_true")
-    parser.add_argument("--ragas", action="store_true", help="Score page IDs and compare live reranking against hybrid")
-    raise SystemExit(asyncio.run(main(parser.parse_args())))

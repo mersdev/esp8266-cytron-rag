@@ -4,10 +4,10 @@ import sqlite3
 import unittest
 from unittest.mock import AsyncMock
 
-from backend.ingestion import SCHEMA
-from backend.knowledge import compile_knowledge, validate_graph
-from backend.ontology import entities
-from backend.reranking import rerank
+from backend.indexing.ingestion import SCHEMA
+from backend.indexing.knowledge import compile_knowledge, validate_graph
+from backend.indexing.ontology import entities
+from backend.chat.reranking import rerank
 
 
 class GraphTests(unittest.TestCase):
@@ -39,7 +39,7 @@ class RankingTests(unittest.IsolatedAsyncioTestCase):
 
     @unittest.skipUnless(importlib.util.find_spec("ragas"), "requires requirements-eval.txt")
     async def test_ragas_groups_and_cutoff(self):
-        from backend.ragas_metrics import score_pages
+        from backend.evaluation.ragas_metrics import score_pages
 
         hits = [dict(pdf="Maker-ESP32-Bundle.pdf", page=i) for i in range(1, 7)]
         hits[1]["pdf"] = "unrelated.pdf"

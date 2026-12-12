@@ -60,7 +60,7 @@ jobs:
         uses: actions/cache/restore@v4
         with:
           path: .build/cache
-          key: cytron-index-${{ runner.os }}-${{ hashFiles('data/**', 'backend/ingestion.py', 'backend/provider.py', 'requirements.txt') }}
+          key: cytron-index-${{ runner.os }}-${{ hashFiles('data/**', 'backend/indexing/ingestion.py', 'backend/provider.py', 'requirements.txt') }}
           restore-keys: cytron-index-${{ runner.os }}-
       - name: Build with the capped OpenRouter key
         env:

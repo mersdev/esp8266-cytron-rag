@@ -1,0 +1,31 @@
+category,question,expected_facts,support_pages
+hardware,Which Robo Pico pin drives the piezo buzzer?,GP22,4
+hardware,Which two GPIOs connect to the programmable buttons on Robo Pico?,GP20|GP21,4
+hardware,Which Robo Pico pin controls the NeoPixel RGB LEDs?,GP18,4
+hardware,What are the four servo signal pins on Robo Pico?,GP12|GP13|GP14|GP15,4
+hardware,Which GPIOs drive M1A and M1B on Robo Pico?,GP8|GP9,5
+hardware,What are the Robo Pico M2A and M2B outputs?,GP10|GP11,5
+hardware,Which Grove port shares pins with the Maker Port?,Grove 2,4
+hardware,What input voltage range does the Vin terminal accept?,3.6 to 6 V,3/7
+hardware,What is the voltage divider relationship for VBAT sense?,VADC2 = VBAT / 2,5
+hardware,How can I silence the piezo without editing the program?,Buzzer mute switch,4
+power,What does the Reset Button reset?,Pico or Pico W,3
+power,How do I enable VBAT measurement on the back of the board?,Solder jumper,5
+power,How many LiPo cells can I connect?,Single cell,3
+power,What happens if I swap the motor connections?,Reverse direction,5/8
+power,When do Grove status LEDs turn on?,GPIO high,4
+power,What happens with both motor inputs high?,Coast,8
+circuit,Which drive appears after installing CircuitPython?,CIRCUITPY,C1
+circuit,Which pins are toggled by the Blink example?,GP0|GP1,C3
+circuit,How many pixels does the RGB LED example initialize?,2,C4
+circuit,What is btn1 in the Press the Buttons example wired to?,GP20,C5
+circuit,Which library is imported to control the NeoPixel LEDs?,neopixel,C4
+circuit,What PWM frequency does the Micro Servo Motor lesson use?,50 Hz,C8
+circuit,Which analog input does the sensor value example use?,GP27,C9
+circuit,Which trigger and echo pins are used for the ultrasonic sonar?,GP16|GP17,C9
+circuit,What display driver is imported for the SSD1315 OLED?,adafruit_ssd1306,C10
+circuit,Which time library does the NTP Clock import?,adafruit_ntp,C11
+iot,Where does the NTP Clock load Wi-Fi credentials from?,settings.toml,C11
+iot,Which pin is PIEZO_PIN in the simple HTTP server?,GP22,C12
+iot,Where does the ThingSpeak example load its write API key from?,settings.toml,C13
+iot,Which token is required by the IoT Blynk project?,Blynk Auth Token,C14

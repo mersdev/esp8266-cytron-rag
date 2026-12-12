@@ -20,6 +20,7 @@ for (const path of await readdir("data", { recursive: true })) {
   if (file.size > 25 * 1024 * 1024) throw new Error(`Worker asset limit exceeded by ${source}`);
   await mkdir(join("frontend", source, ".."), { recursive: true });
   await cp(source, join("frontend", source));
+  if (path.startsWith("maker-esp32/")) await cp(source, join("frontend/data", path.slice("maker-esp32/".length)));
 }
 await rm("frontend/evaluation.json", { force: true });
 try {

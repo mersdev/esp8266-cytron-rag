@@ -191,7 +191,7 @@ function answerCard(target, entry) {
 function showEntry(entry) {
   $("suggested").hidden = true;
   const target = make("div", null, "message answer");
-  $("messages").append(make("div", entry.question, "message user"), target);
+  $("messages").append(make("div", (entry.board === "robo-pico" ? "Robo Pico · " : "") + entry.question, "message user"), target);
   if (entry.answer) answerCard(target, entry);
   return target;
 }
@@ -207,6 +207,11 @@ for (const suggestion of $("suggested").querySelectorAll("button")) {
 }
 
 let turnstileScript, widget;
+get("/api/config").then(config => {
+  if (!config.boards) return;
+  $("board-choice").hidden = false;
+  document.querySelector("#chat-view .view-heading p").textContent = "Choose a board to search its hardware guides and code examples.";
+}).catch(() => {});
 async function visitorToken() {
   const config = await get("/api/config");
   if (config.local) return "";
@@ -242,7 +247,7 @@ $("chat-form").addEventListener("submit", async event => {
   const question = $("question").value.trim();
   if (!question || $("send").disabled) return;
   const status = $("chat-status");
-  const entry = { question, answer: "", citations: [] };
+  const entry = { board: $("board").value, question, answer: "", citations: [] };
   let target;
   let complete = false;
   $("send").disabled = true;
@@ -253,7 +258,7 @@ $("chat-form").addEventListener("submit", async event => {
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, token, history: history.slice(-4).map(item => item.question) }),
+      body: JSON.stringify({ question, token, ...($("board-choice").hidden ? {} : { board: entry.board }), history: history.filter(item => (item.board ?? "maker-esp32") === entry.board).slice(-4).map(item => item.question) }),
       signal: AbortSignal.timeout(125000),
     });
     if (!response.ok) {
@@ -435,7 +440,10 @@ function drawGraph() {
     ctx.fillText(name, point.x, point.y, half * 2 - 10);
   }
   $("graph-status").textContent = links.length + " relationships for " + node.label;
-  $("connections").replaceChildren(button("Ask about " + node.label, () => ask("What do the Cytron tutorials say about " + node.label + "?")),
+  $("connections").replaceChildren(button("Ask about " + node.label, () => {
+    if (!$("board-choice").hidden) $("board").value = node.id.startsWith("robo-pico:") || node.id === "board:Robo Pico" ? "robo-pico" : "maker-esp32";
+    ask("What do the Cytron tutorials say about " + node.label + "?");
+  }),
     ...links.map(link => {
       const details = make("details", null, "connection");
       details.append(make("summary", link.node.label + " · " + link.relation), button("Select entity", () => selectNode(link.node.id)),
@@ -471,6 +479,18 @@ async function loadEvaluation() {
   $("eval-status").textContent = "Loading the evaluation report…";
   try {
     const data = await get("/api/evaluation");
+    if (data["robo-pico"]) {
+      const rows = ["maker-esp32", "robo-pico"].map(board => {
+        const scores = data[board];
+        return [board, scores.questions, percent(scores.recall_at_5), percent(scores.citation_validity),
+          scores.wrong_pins.length, scores.unanswered.length];
+      });
+      $("report").replaceChildren(panel("Local benchmark", table(
+        ["Board", "Questions", "Held-out recall@5", "Citation validity", "Pin errors", "Unanswered"], rows)));
+      $("eval-status").textContent = data.mode + " · " + data.questions + " questions · " +
+        (data.passed ? "Local checks passed" : "Release blocked");
+      return;
+    }
     const retrieval = Object.entries(data.retrieval).map(([mode, scores]) => [
       labels[mode], percent(scores.recall_at_5), scores.mrr?.toFixed(3) ?? "—",
       percent(scores.context_recall_at_5), percent(scores.context_precision_at_5),

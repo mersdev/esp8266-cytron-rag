@@ -61,7 +61,7 @@ async def main(args):
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--data", default="data")
+    parser.add_argument("--data", default="data/maker-esp32")
     parser.add_argument("--output", default=".build/index.sqlite")
     parser.add_argument("--cache", default=".build/cache")
     parser.add_argument("--extract-only", action="store_true")

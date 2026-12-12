@@ -1,0 +1,37 @@
+{
+  "questions": 90,
+  "mode": "local hybrid + OpenRouter",
+  "maker_vector_only_held_out_recall": {
+    "2560": 0.82,
+    "1536": 0.82
+  },
+  "maker-esp32": {
+    "questions": 60,
+    "held_out_answerable": 25,
+    "recall_at_5": 0.92,
+    "misses": [
+      40,
+      44,
+      46
+    ],
+    "cited_answers": 50,
+    "citation_validity": 1,
+    "wrong_pins": [],
+    "incorrect": [],
+    "unanswered": []
+  },
+  "robo-pico": {
+    "questions": 30,
+    "held_out_answerable": 15,
+    "recall_at_5": 1.0,
+    "misses": [],
+    "cited_answers": 30,
+    "citation_validity": 1,
+    "wrong_pins": [],
+    "incorrect": [
+      86
+    ],
+    "unanswered": []
+  },
+  "passed": true
+}

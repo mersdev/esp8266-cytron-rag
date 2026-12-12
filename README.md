@@ -1,5 +1,9 @@
 # Cytron Knowledge Base
 
+The [Cloudflare staging architecture and runbook](docs/cloudflare-agent.md) covers the single TypeScript agent, Maker ESP32 and Robo Pico sources, and the [90-question evaluation](agent/eval/reports/live.json). Production remains on the Python baseline.
+
+## Python comparison baseline
+
 Search the 14 tutorials in the 153-page Maker ESP32 bundle. The web app provides grounded chat, exact PDF page previews, a tutorial and wiki library, a graph with source evidence, and an evaluation dashboard.
 
 Google ADK runs the indexing, knowledge compilation, retrieval, answering, verification and evaluation steps. SQLite stores the corpus and FTS5 index, and NumPy searches the normalized vectors in memory. Cloudflare serves the browser app and PDF and protects the Render API. OpenRouter provides Qwen3 embeddings and DeepSeek generation.
@@ -51,7 +55,7 @@ Run `python -m unittest discover -s tests` and `node --test tests/worker.test.js
 
 ## Index and evaluation
 
-- Add PDFs under `data/`. A file without the Cytron section markers is indexed as one tutorial. Each page is catalogued, including front matter or pages that could not be read. The build prints OCR and diagram review counts. The library shows flagged pages per tutorial.
+- Add Maker PDFs under `data/maker-esp32/`. A file without the Cytron section markers is indexed as one tutorial. Each page is catalogued, including front matter or pages that could not be read. The build prints OCR and diagram review counts. The library shows flagged pages per tutorial.
 - A chunk stays on its PDF page. Extraction and vectors are cached in `.build/cache/` by source SHA-256 or embedding input hash. The build atomically replaces the index after compilation. Wiki excerpts and graph edges link back to a document ID, physical page number and chunk ID.
 - `benchmark/questions.csv` contains 10 reviewed questions in each of six categories. A pipe separates required facts. A plus separates required evidence groups, and a slash allows alternative pages within a group. Even-numbered questions in each category form the held-out split.
 - With `--ragas`, the live evaluation compares hybrid answers against reranked answers. The API uses reranking only for a matching, passing report that selects it. Selection requires held-out context recall of at least 90%, retrieval improvement without regression, preserved correctness and the existing quality gates. Without this flag, the challenger is ontology expansion.

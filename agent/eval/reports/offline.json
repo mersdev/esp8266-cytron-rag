@@ -1,0 +1,27 @@
+{
+  "questions": 90,
+  "mode": "offline FTS + graph",
+  "maker_vector_only_held_out_recall": {
+    "2560": 0.82,
+    "1536": 0.82
+  },
+  "maker-esp32": {
+    "questions": 60,
+    "held_out_answerable": 25,
+    "recall_at_5": 0.82,
+    "misses": [
+      6,
+      40,
+      44,
+      46,
+      50
+    ]
+  },
+  "robo-pico": {
+    "questions": 30,
+    "held_out_answerable": 15,
+    "recall_at_5": 1.0,
+    "misses": []
+  },
+  "passed": false
+}

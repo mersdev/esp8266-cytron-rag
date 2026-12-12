@@ -1,0 +1,43 @@
+{
+  "name": "cytron-agent-staging",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-12-11",
+  "compatibility_flags": ["nodejs_compat"],
+  "assets": {
+    "directory": "../frontend",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*", "/data/*"]
+  },
+  "durable_objects": {
+    "bindings": [{ "name": "CYTRON", "class_name": "CytronAgent" }]
+  },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["CytronAgent"] }],
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "cytron-search-staging",
+      "database_id": "00000000-0000-0000-0000-000000000000"
+    }
+  ],
+  "r2_buckets": [
+    { "binding": "DOCUMENTS", "bucket_name": "cytron-documents-staging" }
+  ],
+  "vectorize": [
+    { "binding": "VECTORS", "index_name": "cytron-search-staging" }
+  ],
+  "workflows": [
+    {
+      "name": "cytron-ingest-staging",
+      "binding": "INGEST",
+      "class_name": "Ingestion"
+    }
+  ],
+  "triggers": { "crons": ["20 0 * * *"] },
+  "vars": {
+    "OPENROUTER_MODEL": "deepseek/deepseek-v4.1-flash-1017",
+    "OPENROUTER_EMBEDDING_MODEL": "qwen/qwen3-embedding-4b",
+    "OPENROUTER_EMBEDDING_DIMENSIONS": "1536",
+    "OPENROUTER_RERANK_MODEL": "deepseek/deepseek-v4.1-flash-1017",
+    "OPENROUTER_JUDGE_MODEL": "deepseek/deepseek-v4.1-flash-1017"
+  }
+}

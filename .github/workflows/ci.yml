@@ -45,9 +45,11 @@ jobs:
           python -m backend.build --extract-only
           cmp .build/index.sqlite .build/before.sqlite
           python -m unittest discover -s tests
-          node --test tests/worker.test.js
+          node --test tests/worker.test.js agent/tests/*.mjs
+          npx --no-install tsc
           node --check frontend/assets/app.js
           npm run stage
+          npx --no-install wrangler deploy -c backend/wrangler.jsonc --dry-run --outdir .build/agent-worker
           npx --no-install wrangler deploy -c worker/wrangler.jsonc --dry-run --outdir .build/worker
       - name: Verify that the packaged index opens on Linux
         run: |

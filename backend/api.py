@@ -163,5 +163,5 @@ if LOCAL:
     async def local_config():
         return {"local": True}
 
-    app.mount("/data", StaticFiles(directory="data"))
+    app.mount("/data", StaticFiles(directory="data/maker-esp32"))
     app.mount("/", StaticFiles(directory="frontend", html=True))

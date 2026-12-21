@@ -27,7 +27,7 @@ test("gateway checks Turnstile before atomically reserving both quotas", async (
     "/api/chat",
     chatRoute(async () => ({
       async ask(board, question, history) {
-        assert.equal(board, "maker-esp32");
+        assert.equal(board, null);
         assert.equal(question, "Buzzer GPIO?");
         assert.deepEqual(history, []);
         answered++;

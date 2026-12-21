@@ -184,6 +184,7 @@ function answerCard(target, entry) {
     });
     actions.append(copy);
   }
+  if (entry.general) actions.append(make("span", "General AI answer · No tutorial citations", "status"));
   actions.append(...entry.citations.map(sourceButton));
   target.replaceChildren(markdown(entry.answer, entry.citations), actions);
 }
@@ -207,11 +208,6 @@ for (const suggestion of $("suggested").querySelectorAll("button")) {
 }
 
 let turnstileScript, widget;
-get("/api/config").then(config => {
-  if (!config.boards) return;
-  $("board-choice").hidden = false;
-  document.querySelector("#chat-view .view-heading p").textContent = "Choose a board and ask a question. Each answer links to the original tutorial pages.";
-}).catch(() => {});
 async function visitorToken() {
   const config = await get("/api/config");
   if (config.local) return "";
@@ -247,18 +243,18 @@ $("chat-form").addEventListener("submit", async event => {
   const question = $("question").value.trim();
   if (!question || $("send").disabled) return;
   const status = $("chat-status");
-  const entry = { board: $("board-choice").elements.namedItem("board").value, question, answer: "", citations: [] };
+  const entry = { question, answer: "", citations: [] };
   let target;
   let complete = false;
   $("send").disabled = true;
   try {
     status.textContent = "Verifying your session…";
     const token = await visitorToken();
-    status.textContent = "Searching the selected board’s sources…";
+    status.textContent = "Preparing an answer…";
     const response = await fetch("/api/chat", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ question, token, ...($("board-choice").hidden ? {} : { board: entry.board }), history: history.filter(item => (item.board ?? "maker-esp32") === entry.board).slice(-4).map(item => item.question) }),
+      body: JSON.stringify({ question, token, history: history.slice(-4).map(item => item.question) }),
       signal: AbortSignal.timeout(125000),
     });
     if (!response.ok) {
@@ -283,7 +279,8 @@ $("chat-form").addEventListener("submit", async event => {
           if (message.type === "status") status.textContent = message.message;
           if (message.type === "sources") {
             entry.citations = message.citations;
-            status.textContent = message.supported ? "" : "Insufficient evidence in the indexed tutorials.";
+            entry.general = message.general === true;
+            status.textContent = entry.general || message.supported ? "" : "Insufficient evidence in the indexed tutorials.";
           }
           if (message.type === "delta") {
             entry.answer += message.text;
@@ -299,7 +296,10 @@ $("chat-form").addEventListener("submit", async event => {
     answerCard(target, entry);
     history = [...history, entry].slice(-20);
     try { sessionStorage.setItem("cytron-chat", JSON.stringify(history)); } catch { /* Optional storage. */ }
-    if (entry.citations.length) preview(entry.citations[0], false);
+    if (!$('chat-view').hidden) {
+      $('source-panel').hidden = !entry.citations.length;
+      if (entry.citations.length) preview(entry.citations[0], false);
+    }
   } catch (error) {
     if (target) target.textContent = "Answer unavailable.";
     status.textContent = error.name === "TimeoutError" ? "The knowledge service is still waking up. Try again shortly." : error.message;
@@ -441,8 +441,8 @@ function drawGraph() {
   }
   $("graph-status").textContent = links.length + " relationships for " + node.label;
   $("connections").replaceChildren(button("Ask about " + node.label, () => {
-    if (!$("board-choice").hidden) $("board-choice").elements.namedItem("board").value = node.id.startsWith("robo-pico:") || node.id === "board:Robo Pico" ? "robo-pico" : "maker-esp32";
-    ask("What do the Cytron tutorials say about " + node.label + "?");
+    const board = node.id.startsWith("robo-pico:") || node.id === "board:Robo Pico" ? "Robo Pico" : "Maker ESP32";
+    ask("What do the " + board + " tutorials say about " + node.label + "?");
   }),
     ...links.map(link => {
       const details = make("details", null, "connection");
@@ -546,10 +546,12 @@ function route() {
     if (link.hash === "#" + view) link.setAttribute("aria-current", "page");
     else link.removeAttribute("aria-current");
   }
+  const citation = history.at(-1)?.citations?.[0];
+  $("source-panel").hidden = view === "chat" && !citation;
+  if (!$("source-panel").hidden) preview(view === "chat" ? citation : selected, false);
   if (view === "library") loadLibrary();
   if (view === "graph") loadGraph();
   if (view === "evaluation") loadEvaluation();
 }
 window.addEventListener("hashchange", route);
 route();
-preview(selected, false);

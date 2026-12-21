@@ -6,7 +6,7 @@ export function chatRoute(
   getAgent: (
     env: Bindings,
   ) => Promise<{
-    ask(board: Board, question: string, history: string[]): Promise<string>;
+    ask(board: Board | null, question: string, history: string[]): Promise<string>;
   }>,
 ) {
   return async (c: Context<{ Bindings: Bindings }>) => {
@@ -17,8 +17,8 @@ export function chatRoute(
       return c.json({ detail: "Invalid origin" }, 403);
     const input = await readChat(c.req.raw);
     if (input.response) return input.response;
-    const board = input.board ?? "maker-esp32";
-    if (typeof board !== "string" || !Object.hasOwn(boards, board))
+    const board = input.board ?? null;
+    if (board !== null && (typeof board !== "string" || !Object.hasOwn(boards, board)))
       return c.json({ detail: "Unknown board" }, 400);
     if (!env.TURNSTILE_SECRET || !env.QUOTA_SECRET || !ip)
       return c.json({ detail: "Verification unavailable" }, 503);
@@ -28,7 +28,7 @@ export function chatRoute(
       return c.json({ detail: "Daily quota reached" }, 429);
     const agent = await getAgent(env);
     const events = await agent.ask(
-      board as Board,
+      board as Board | null,
       input.question,
       input.history,
     );

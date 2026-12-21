@@ -210,7 +210,7 @@ let turnstileScript, widget;
 get("/api/config").then(config => {
   if (!config.boards) return;
   $("board-choice").hidden = false;
-  document.querySelector("#chat-view .view-heading p").textContent = "Choose a board to search its hardware guides and code examples.";
+  document.querySelector("#chat-view .view-heading p").textContent = "Choose a board and ask a question. Each answer links to the original tutorial pages.";
 }).catch(() => {});
 async function visitorToken() {
   const config = await get("/api/config");
@@ -247,7 +247,7 @@ $("chat-form").addEventListener("submit", async event => {
   const question = $("question").value.trim();
   if (!question || $("send").disabled) return;
   const status = $("chat-status");
-  const entry = { board: $("board").value, question, answer: "", citations: [] };
+  const entry = { board: $("board-choice").elements.namedItem("board").value, question, answer: "", citations: [] };
   let target;
   let complete = false;
   $("send").disabled = true;
@@ -419,7 +419,7 @@ function drawGraph() {
     const x = cx + Math.cos(angle) * (w / 2 - Math.min(70, w / 4));
     const y = cy + Math.sin(angle) * (h / 2 - 28);
     regions.push({ x, y, node: item });
-    ctx.strokeStyle = "#bbd4c9";
+    ctx.strokeStyle = "#b7dbe8";
     ctx.beginPath();
     ctx.moveTo(cx, cy);
     ctx.lineTo(x, y);
@@ -432,16 +432,16 @@ function drawGraph() {
     const name = point.node.label.length > 23 ? point.node.label.slice(0, 20) + "…" : point.node.label;
     const half = Math.min(72, ctx.measureText(name).width / 2 + 9);
     point.half = half;
-    ctx.fillStyle = index ? "#e6f3ed" : "#056451";
+    ctx.fillStyle = index ? "#e4f5fc" : "#007daa";
     ctx.beginPath();
     ctx.roundRect(point.x - half, point.y - 12, 2 * half, 24, 7);
     ctx.fill();
-    ctx.fillStyle = index ? "#175643" : "#fff";
+    ctx.fillStyle = index ? "#005778" : "#fff";
     ctx.fillText(name, point.x, point.y, half * 2 - 10);
   }
   $("graph-status").textContent = links.length + " relationships for " + node.label;
   $("connections").replaceChildren(button("Ask about " + node.label, () => {
-    if (!$("board-choice").hidden) $("board").value = node.id.startsWith("robo-pico:") || node.id === "board:Robo Pico" ? "robo-pico" : "maker-esp32";
+    if (!$("board-choice").hidden) $("board-choice").elements.namedItem("board").value = node.id.startsWith("robo-pico:") || node.id === "board:Robo Pico" ? "robo-pico" : "maker-esp32";
     ask("What do the Cytron tutorials say about " + node.label + "?");
   }),
     ...links.map(link => {

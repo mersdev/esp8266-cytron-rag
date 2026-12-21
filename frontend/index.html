@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
-  <meta name="description" content="Search Cytron Maker ESP32 tutorials and check the PDF evidence behind each answer.">
+  <meta name="description" content="Search Cytron Maker ESP32 and Robo Pico tutorials and check the PDF evidence behind each answer.">
   <title>Cytron Knowledge Base</title>
   <link rel="icon" href="data:,">
   <link rel="stylesheet" href="/assets/style.css">
@@ -11,10 +11,16 @@
 </head>
 <body>
   <header class="top">
+    <div class="utility"><div>
+      <a href="https://my.cytron.io/">Store</a>
+      <a href="https://my.cytron.io/tutorial">Tutorials</a>
+      <a href="https://my.cytron.io/education">Education</a>
+      <a class="current" href="#chat">Knowledge Base</a>
+    </div></div>
     <div class="top-inner">
-      <a class="brand" href="#chat"><span class="brand-mark" aria-hidden="true">C</span>Cytron Knowledge Base</a>
+      <a class="brand" href="#chat"><img src="/assets/cytron.png" alt="Cytron" width="122" height="61">Knowledge Base</a>
       <nav aria-label="Main navigation">
-        <a href="#chat">Chat</a><a href="#library">Library</a><a href="#graph">Graph</a><a href="#evaluation">Evaluation</a>
+        <a href="#chat">Ask AI</a><a href="#library">Tutorial Library</a><a href="#graph">Graph</a><a href="#evaluation">Evaluation</a>
       </nav>
     </div>
   </header>
@@ -23,13 +29,17 @@
       <div id="views">
         <section id="chat-view" class="view">
           <div class="view-heading">
-            <h1>Ask the tutorials</h1>
+            <h1>Ask Cytron AI</h1>
             <p>Find answers about Maker ESP32 hardware, code and projects, with citations to the original pages.</p>
           </div>
-          <label id="board-choice" hidden>Board <select id="board"><option value="maker-esp32">Maker ESP32</option><option value="robo-pico">Robo Pico</option></select></label>
+          <form id="board-choice" aria-label="Choose a board" hidden>
+            <label><input type="radio" name="board" value="maker-esp32" checked><img src="/assets/maker-esp32.png" alt="">Maker ESP32</label>
+            <label><input type="radio" name="board" value="robo-pico"><img src="/assets/robo-pico.jpg" alt="">Robo Pico</label>
+          </form>
           <div class="panel conversation">
             <div id="messages" aria-live="polite" aria-relevant="additions">
               <div id="suggested" class="suggestions">
+                <h2>Try a question</h2>
                 <button type="button">Which GPIO drives the onboard buzzer?</button>
                 <button type="button">How do I find an I2C device address?</button>
                 <button type="button">What causes a brownout reset?</button>

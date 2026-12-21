@@ -1,0 +1,12 @@
+@font-face{font-family:"Noto Sans SC";src:url("assets/noto-sans-sc.woff2");font-weight:100 900}
+
+body{margin:auto;max-width:740px;padding:0 5vw 25vh;background:#eadcbd;color:#2e4e33;font:600 18px/1.55 Raleway,system-ui}
+:lang(zh-Hans){font-family:"Noto Sans SC",sans-serif}
+header{position:sticky;top:0;background:#eadcbd;padding:14px 0;border-bottom:2px solid #2e4e33}
+nav,section{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+select,button,a{font:inherit;font-size:16px;padding:10px;border:0;border-radius:10px;background:#2e4e33;color:white;cursor:pointer}
+select{flex:1;min-width:0}button{background:#eebd50;color:#223e2b;font-weight:900}
+button.live{background:#993822;color:white}button:disabled{opacity:.6}
+h1{font-size:clamp(30px,5vw,48px);line-height:1.2;font-weight:900}
+p{font-size:clamp(21px,3vw,27px);line-height:1.65}
+audio{width:100%}section{margin-top:10px}small{display:block;margin:6px 0}

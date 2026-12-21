@@ -1,0 +1,49 @@
+/* Imagine with Ying — baseline palette sampled from Bao's supplied brand logo. */
+:root {
+  --ying-cream: #FDF4E9;
+  --ying-forest: #043A31;
+  --ying-gold: #FEBA43;
+  --ying-coral: #FC926C;
+  --ying-teal: #39AD9B;
+
+  --brand-canvas: var(--ying-cream);
+  --brand-ink: var(--ying-forest);
+  --brand-action: var(--ying-gold);
+  --brand-action-ink: var(--ying-forest);
+  --brand-inverse-surface: var(--ying-forest);
+  --brand-inverse-ink: var(--ying-cream);
+  --brand-accent-warm: var(--ying-coral);
+  --brand-accent-cool: var(--ying-teal);
+}
+
+/* Brand display lettering is distinct from reading/UI type. The supplied
+   wordmark is artwork; these are locally available fallback stacks. */
+:root {
+  --brand-font-display-en: "Arial Rounded MT Bold", "Nunito", "Trebuchet MS", system-ui, sans-serif;
+  --brand-font-display-zh: "Noto Sans CJK SC", "Noto Sans SC", "Source Han Sans SC", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --brand-font-body-en: system-ui, sans-serif;
+  --brand-font-body-zh: "Noto Sans CJK SC", "Noto Sans SC", "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --brand-font-display: var(--brand-font-display-en);
+  --brand-font-body: var(--brand-font-body-en);
+}
+
+:lang(zh-Hans) {
+  --brand-font-display: var(--brand-font-display-zh);
+  --brand-font-body: var(--brand-font-body-zh);
+}
+
+.brand-display {
+  font-family: var(--brand-font-display);
+  font-weight: 800;
+  line-height: 1.15;
+}
+
+.brand-display.brand-wordmark-en {
+  text-transform: uppercase;
+  letter-spacing: 0.035em;
+}
+
+.brand-reading {
+  font-family: var(--brand-font-body);
+  line-height: 1.5;
+}

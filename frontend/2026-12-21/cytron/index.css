@@ -1,0 +1,22 @@
+
+@font-face{font-family:"Noto Sans SC";src:url("assets/noto-sans-sc.woff2") format("woff2");font-weight:100 900;font-display:swap}
+*{box-sizing:border-box}
+body{margin:0;color:#2e4e33;background:#eadcbd;font:700 1rem Raleway,system-ui}
+html:lang(zh-Hans) body,#lang{font-family:"Noto Sans SC",var(--brand-font-body-zh)}
+main{position:relative;margin:auto;width:min(100%,56.25svh);min-width:min(100%,280px)}
+canvas{display:block;width:100%;height:auto;cursor:pointer}
+main:has(aside:not([hidden])){width:min(100%,calc((100svh - 108px)*.5625));min-width:min(100%,230px)}
+aside{position:relative;margin:0 auto .4rem;display:flex;justify-content:center;flex-wrap:wrap;gap:.4rem}
+[hidden]{display:none!important}
+button,aside a{border:0;border-radius:12px;padding:.5rem .6rem;min-height:44px;color:#eebd50;background:#2e4e33;font:inherit;font-size:clamp(.73rem,3.3vw,.9rem);text-decoration:none;display:grid;place-items:center;cursor:pointer}
+@media(max-width:360px),(max-height:710px){
+  aside{display:grid;grid-template-columns:1fr 1fr}
+
+}
+:focus-visible{outline:3px solid #b54c15}
+dialog{border:0;border-radius:20px;background:#eadcbd;color:inherit;width:min(95%,410px);padding:1.2rem;text-align:center}
+dialog::backdrop{background:#2e4e3377}
+h2{margin:.25em auto;font-weight:900}
+dialog p{line-height:1.45}
+#close{margin:.7em auto 0;padding-inline:1.5em}
+dialog a{color:#036d61}aside a{background:#eebd50;color:#2e4e33}

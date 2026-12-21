@@ -9,12 +9,14 @@ import { ingest } from "../../../agent/src/ingestion/index.ts";
 export class Ingestion extends WorkflowEntrypoint<Env, unknown> {
   async run(_event: WorkflowEvent<unknown>, step: WorkflowStep) {
     const chunks = corpus as Chunk[];
-    for (let i = 0; i < chunks.length; i += 8)
+    // Each uncached batch needs two external calls. Stay under 50 per invocation.
+    const batchSize = 12;
+    for (let i = 0; i < chunks.length; i += batchSize)
       await step.do(
         "index " + i,
         { retries: { limit: 2, delay: "5 seconds" } },
         async () => {
-          await ingest(this.env, chunks.slice(i, i + 8));
+          await ingest(this.env, chunks.slice(i, i + batchSize));
         },
       );
   }

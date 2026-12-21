@@ -63,13 +63,13 @@ test("reingestion and board isolation survive a foreign vector hit", async () =>
     ["p"],
   );
 });
-test("monthly spending policy fails closed", async () => {
+test("daily spending policy fails closed", async () => {
   const ai = new OpenRouter({});
   for (const limit_reset of ["daily", "monthly"]) {
     ai.request = async () => ({
       data: { limit: 1, limit_remaining: 1, limit_reset },
     });
-    if (limit_reset === "daily") await assert.rejects(ai.budget());
+    if (limit_reset === "monthly") await assert.rejects(ai.budget());
     else await ai.budget();
   }
 });

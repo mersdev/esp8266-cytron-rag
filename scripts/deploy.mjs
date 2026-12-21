@@ -44,7 +44,6 @@ try {
   );
   run("deploy", "--dry-run", "--outdir", ".build/agent-worker");
   run("d1", "migrations", "apply", "DB", "--remote");
-  execFileSync("sh", ["scripts/stage-r2.sh", "--remote"], { stdio: "inherit" });
   run("deploy", "--secrets-file", secrets);
   run("workflows", "trigger", config.workflows[0].name);
 } finally {

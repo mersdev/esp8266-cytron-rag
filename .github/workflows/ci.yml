@@ -46,6 +46,7 @@ jobs:
           cmp .build/index.sqlite .build/before.sqlite
           python -m unittest discover -s tests
           node --test tests/worker.test.js agent/tests/*.mjs
+          python scripts/corpus.py .build/index.sqlite
           npx --no-install tsc
           node --check frontend/assets/app.js
           npm run stage

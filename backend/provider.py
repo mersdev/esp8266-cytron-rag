@@ -25,9 +25,9 @@ class OpenRouter:
         response.raise_for_status()
         info = response.json()["data"]
         cap = info.get("limit")
-        if cap is None or not 0 < cap <= 2 or info.get("limit_reset") != "monthly":
-            raise ValueError("Configure a dedicated OpenRouter key with a monthly limit of USD 2 or less")
-        return {"monthly_limit": cap, "monthly_usage": info.get("usage_monthly"),
+        if cap is None or not 0 < cap <= 1 or info.get("limit_reset") != "daily":
+            raise ValueError("Configure a dedicated OpenRouter key with a daily limit of USD 1 or less")
+        return {"daily_limit": cap, "daily_usage": info.get("usage_daily"),
                 "remaining": info.get("limit_remaining")}
 
     async def embed(self, texts):

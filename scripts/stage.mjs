@@ -13,7 +13,7 @@ for (const dir of ["cmaps", "standard_fonts", "wasm", "iccs"]) {
 await cp(join(pdfjs, "LICENSE"), join(vendor, "LICENSE"));
 await rm("frontend/data", { recursive: true, force: true });
 for (const path of await readdir("data", { recursive: true })) {
-  if (!path.toLowerCase().endsWith(".pdf")) continue;
+  if (!/\.(pdf|png)$/i.test(path)) continue;
   const source = join("data", path);
   const file = await lstat(source);
   if (!file.isFile()) continue;

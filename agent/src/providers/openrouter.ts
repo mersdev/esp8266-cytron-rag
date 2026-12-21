@@ -51,11 +51,11 @@ export class OpenRouter {
     const { data } = await this.request("key");
     if (!(
       data.limit > 0 &&
-      data.limit <= 2 &&
-      data.limit_reset === "monthly" &&
+      data.limit <= 1 &&
+      data.limit_reset === "daily" &&
       data.limit_remaining > 0
     ))
-      throw Error("Dedicated monthly key capped at USD 2 required");
+      throw Error("Dedicated daily key capped at USD 1 required");
   }
   async embed(input: string[]) {
     const {

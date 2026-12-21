@@ -23,26 +23,6 @@ app.get("/api/evaluation", (c) => c.json(report));
 app.get("/api/:path{documents|knowledge|graph}", async (c) =>
   c.json(await library(c.env.DB, c.req.param("path"))),
 );
-app.get("/data/*", async (c) => {
-  const key = decodeURIComponent(new URL(c.req.url).pathname.slice(6));
-  if (
-    key !== "Maker-ESP32-Bundle.pdf" &&
-    !/^(maker-esp32|robo-pico)\/[\w.-]+\.(pdf|png)$/.test(key)
-  )
-    return c.notFound();
-  const file = await c.env.DOCUMENTS.get(
-    key === "Maker-ESP32-Bundle.pdf" ? "maker-esp32/" + key : key,
-  );
-  return file
-    ? new Response(file.body, {
-        headers: {
-          "Content-Type": key.endsWith(".pdf")
-            ? "application/pdf"
-            : "image/png",
-        },
-      })
-    : c.notFound();
-});
 app.post(
   "/api/chat",
   chatRoute((env) => getAgentByName(env.CYTRON, "cytron")),

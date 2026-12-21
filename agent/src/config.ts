@@ -16,7 +16,6 @@ export type Chunk = {
 export type Env = {
   DB: D1Database;
   VECTORS: VectorizeIndex;
-  DOCUMENTS: R2Bucket;
   OPENROUTER_API_KEY: string;
   OPENROUTER_MODEL: string;
   OPENROUTER_EMBEDDING_MODEL: string;

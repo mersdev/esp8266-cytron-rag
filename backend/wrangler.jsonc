@@ -6,7 +6,7 @@
   "assets": {
     "directory": "../frontend",
     "binding": "ASSETS",
-    "run_worker_first": ["/api/*", "/data/*"]
+    "run_worker_first": ["/api/*"]
   },
   "durable_objects": {
     "bindings": [{ "name": "CYTRON", "class_name": "CytronAgent" }]
@@ -18,9 +18,6 @@
       "database_name": "cytron-search-staging",
       "database_id": "00000000-0000-0000-0000-000000000000"
     }
-  ],
-  "r2_buckets": [
-    { "binding": "DOCUMENTS", "bucket_name": "cytron-documents-staging" }
   ],
   "vectorize": [
     { "binding": "VECTORS", "index_name": "cytron-search-staging" }

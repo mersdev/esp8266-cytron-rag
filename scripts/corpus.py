@@ -1,4 +1,4 @@
-"""Package the baseline extraction and Cytron source pages for R2."""
+"""Package the baseline extraction and Cytron source pages for the Worker bundle."""
 import csv, json, sqlite3, sys
 from pathlib import Path
 import pymupdf
